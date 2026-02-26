@@ -31,13 +31,11 @@
 <!--                      S T A T S   S E C T I O N                  -->
 <!-- =============================================================== -->
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=amiit1&show_icons=true&theme=dracula&include_all_commits=true&count_private=true&hide_border=true" height="170" />
+  
   <img src="https://github-readme-streak-stats.herokuapp.com/?user=amiit1&theme=dracula&hide_border=true" height="170"/>
 </div>
 
-<div align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=amiit1&layout=compact&theme=dracula&hide_border=true" height="150"/>
-</div>
+>
 
 
 <!-- =============================================================== -->
