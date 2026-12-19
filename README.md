@@ -94,7 +94,7 @@
   <img src="https://raw.githubusercontent.com/amiit1/amiit1/output/calendar-light.svg" width="100%" alt="Contribution calendar for the last year">
 </picture>
 
-<sub>Drawn every day by a GitHub Action in this repo, so these never depend on an outside service.</sub>
+
 
 <br>
 
