@@ -24,11 +24,13 @@ THEMES = {
         "bg": "#f6f8fa", "border": "#d1d9e0", "text": "#1f2328", "muted": "#59636e", "accent": "#0969da",
         "cells": ["#eff2f5", "#b6e3ff", "#54aeff", "#0969da", "#0a3069"],
         "shell": "#ffffff", "stroke": "#1f2328", "screen": "#1f2328", "eye": "#6cb6ff",
+        "hat": "#cf222e", "fur": "#ffffff",
     },
     "dark": {
         "bg": "#151b23", "border": "#3d444d", "text": "#f0f6fc", "muted": "#9198a1", "accent": "#4493f8",
         "cells": ["#212830", "#0c2d6b", "#1158c7", "#388bfd", "#9ecbff"],
         "shell": "#212830", "stroke": "#9198a1", "screen": "#0d1117", "eye": "#79c0ff",
+        "hat": "#da3633", "fur": "#e6edf3",
     },
 }
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
@@ -178,22 +180,40 @@ def overview_svg(theme, stats, langs):
     return card(216, theme, "\n".join(parts), "GitHub stats and most used languages")
 
 
-def mini_robot(t, beam_to):
+def holiday_season(today=None):
+    """December 1 to January 6: the calendar robot wears a Santa hat."""
+    today = today or dt.date.today()
+    return today.month == 12 or (today.month == 1 and today.day <= 6)
+
+
+def mini_robot(t, beam_to, hat=False):
     """A small version of the header's robot, centred on x=0, with a scanning beam below it."""
+    stroke = f'stroke="{t["stroke"]}" stroke-width="1.5" stroke-linejoin="round"'
+    if hat:
+        # The hat's tip trails behind, since the robot moves to the right.
+        top = f"""<path d="M12 8 Q9 -4 -3 -6 Q-12 -7 -16 0 Q-10 -2 -6 -1 Q-10 3 -12 8 Z" fill="{t['hat']}" {stroke}/>
+  <rect x="-15.5" y="5.5" width="31" height="7" rx="3.5" fill="{t['fur']}" {stroke}/>
+  <circle cx="-16.5" cy="0.5" r="2.8" fill="{t['fur']}" {stroke}/>"""
+    else:
+        top = f"""<line x1="0" y1="10" x2="0" y2="5" stroke="{t['stroke']}" stroke-width="1.75" stroke-linecap="round"/>
+  <circle class="led" cx="0" cy="3.5" r="2.5" fill="{t['accent']}"/>"""
+    head = f"""<rect x="-14" y="10" width="28" height="21" rx="7.5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>"""
+    # The antenna sits behind the head; the hat sits on top of it.
+    under, over = ("", top) if hat else (top, "")
     return f"""<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="{t['accent']}" stop-opacity=".45"/>
   <stop offset="1" stop-color="{t['accent']}" stop-opacity=".04"/>
 </linearGradient></defs>
 <polygon points="-3,45 3,45 13,{beam_to} -13,{beam_to}" fill="url(#beam)"/>
 <g class="bob">
-  <line x1="0" y1="10" x2="0" y2="5" stroke="{t['stroke']}" stroke-width="1.75" stroke-linecap="round"/>
-  <circle class="led" cx="0" cy="3.5" r="2.5" fill="{t['accent']}"/>
-  <rect x="-14" y="10" width="28" height="21" rx="7.5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>
+  {under}
+  {head}
   <rect x="-10" y="14" width="20" height="13" rx="4" fill="{t['screen']}"/>
   <circle class="eye" cx="-4.5" cy="20.5" r="2" fill="{t['eye']}"/>
   <circle class="eye" cx="4.5" cy="20.5" r="2" fill="{t['eye']}"/>
   <rect x="-9" y="32" width="18" height="12" rx="5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>
   <circle cx="0" cy="44" r="2.5" fill="{t['accent']}"/>
+  {over}
 </g>"""
 
 
@@ -229,8 +249,8 @@ def calendar_svg(theme, weeks, total):
                 f'<rect{lit} x="{x:g}" y="{top + row * step:g}" width="{cell}" height="{cell}" rx="2.5" fill="{t["cells"][level]}"/>'
             )
 
-    # The robot hovers 12px below the card's top edge; its beam reaches the grid's bottom row.
-    parts.append(f'<g class="scan"><g transform="translate(0 12)">{mini_robot(t, grid_bottom - 14)}</g></g>')
+    # The robot hovers 18px below the card's top edge (room for a hat); its beam reaches the grid's bottom row.
+    parts.append(f'<g class="scan"><g transform="translate(0 18)">{mini_robot(t, grid_bottom - 20, hat=holiday_season())}</g></g>')
 
     # Total on the left, "Less ... More" legend on the right, like GitHub.
     y = grid_bottom + 12
