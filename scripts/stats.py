@@ -42,9 +42,6 @@ query($login: String!) {
       totalCount
       nodes { languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
     }
-    recent: repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 5, orderBy: {field: PUSHED_AT, direction: DESC}) {
-      nodes { name pushedAt }
-    }
     contributionsCollection {
       contributionCalendar {
         totalContributions
@@ -266,10 +263,9 @@ def calendar_svg(theme, weeks, total):
     return card(round(y + 32), theme, "\n".join(parts), f"{total:,} contributions in the last year", style)
 
 
-def terminal_svg(theme, latest):
-    """A terminal window that types out a short introduction, ending with the latest push."""
+def terminal_svg(theme):
+    """A terminal window that types out a short introduction."""
     t = THEMES[theme]
-    repo, pushed = latest
     lines = [
         ("cmd", "whoami"),
         ("out", "Amit Gupta, developer and lifelong learner"),
@@ -277,8 +273,6 @@ def terminal_svg(theme, latest):
         ("row", "working on", "AI and IoT projects"),
         ("row", "learning", "advanced ML and edge computing"),
         ("row", "ask me about", "anything tech"),
-        ("cmd", "git log -1"),
-        ("row", "last push", f"{repo} · {pushed}"),
         ("end",),
     ]
     char_w, x, y0, gap = 8.6, 28, 74, 23
@@ -330,18 +324,9 @@ def terminal_svg(theme, latest):
     height = y0 + (len(lines) - 1) * gap + 26
     summary = (
         "Terminal: Amit Gupta, developer and lifelong learner. Working on AI and IoT projects, learning advanced ML "
-        f"and edge computing, ask me about anything tech. Last push: {repo}, {pushed}."
+        "and edge computing, ask me about anything tech."
     )
     return card(height, theme, "\n".join(parts), summary, style)
-
-
-def latest_push(repos, login):
-    """The most recently pushed public repo, skipping this profile repo (the Action pushes it every day)."""
-    for repo in repos:
-        if repo["name"].lower() != login.lower():
-            when = dt.datetime.fromisoformat(repo["pushedAt"].replace("Z", "+00:00"))
-            return repo["name"], f"{when:%b} {when.day}, {when.year}"
-    return "nothing yet", ""
 
 
 def main():
@@ -363,14 +348,13 @@ def main():
         "repos": user["repositories"]["totalCount"],
     }
     langs = languages(user["repositories"]["nodes"])
-    latest = latest_push(user["recent"]["nodes"], login)
 
     os.makedirs(out, exist_ok=True)
     for theme in THEMES:
         files = {
             f"overview-{theme}.svg": overview_svg(theme, stats, langs),
             f"calendar-{theme}.svg": calendar_svg(theme, weeks, calendar["totalContributions"]),
-            f"terminal-{theme}.svg": terminal_svg(theme, latest),
+            f"terminal-{theme}.svg": terminal_svg(theme),
         }
         for name, svg in files.items():
             with open(os.path.join(out, name), "w", encoding="utf-8") as f:

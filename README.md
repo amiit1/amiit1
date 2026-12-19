@@ -100,7 +100,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-dark.svg">
-  <img src="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-light.svg" width="100%" alt="Thanks for visiting! I'm open to collaborations. Let's build something together.">
+  <img src="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-light.svg" width="100%" alt="I'm open to collaborations. Let's build something together.">
 </picture>
 
 The quickest way to reach me is [email](mailto:guptaamit1667@gmail.com) or [LinkedIn](https://www.linkedin.com/in/amit-gupta-846955263).

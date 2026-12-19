@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="180" viewBox="0 0 860 180" role="img" aria-labelledby="t">
-  <title id="t">Thanks for visiting! I'm open to collaborations. The robot waves goodbye and sends a paper plane.</title>
+  <title id="t">I'm open to collaborations. The robot waves goodbye and sends a paper plane.</title>
   <style>
     :root { --text: #f0f6fc; --muted: #9198a1; --accent: #4493f8; --line: #3d444d; --shell: #212830; --stroke: #9198a1; --screen: #0d1117; --eye: #79c0ff; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
-    .title { fill: var(--text); font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
-    .lede { fill: var(--muted); font-size: 16px; }
+    .lede { fill: var(--muted); font-size: 18px; }
 
     .shell { fill: var(--shell); stroke: var(--stroke); stroke-width: 2.5; stroke-linejoin: round; }
     .limb { fill: none; stroke: var(--stroke); stroke-width: 6; stroke-linecap: round; }
@@ -63,8 +62,7 @@
   </style>
 
   <g class="sans">
-    <text class="title" x="0" y="78">Thanks for visiting!</text>
-    <text class="lede" x="1" y="110">I'm open to collaborations. Let's build something together.</text>
+    <text class="lede" x="1" y="92">I'm open to collaborations. Let's build something together.</text>
   </g>
 
   <ellipse class="shadow" cx="652" cy="168" rx="30" ry="4"/>

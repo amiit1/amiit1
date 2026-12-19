@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="200" viewBox="0 0 860 200" role="img" aria-labelledby="t">
-  <title id="t">Hi, I'm Amit Gupta. Developer and lifelong learner working on AI and IoT. A small robot waves hello.</title>
+  <title id="t">Hi, I'm Amit Gupta. Developer and lifelong learner. A small robot waves hello.</title>
   <style>
     :root { --text: #1f2328; --muted: #59636e; --accent: #0969da; --line: #d1d9e0; --shell: #ffffff; --stroke: #1f2328; --screen: #1f2328; --eye: #6cb6ff; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
     .eyebrow { fill: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: 2.4px; }
     .name { fill: var(--text); font-size: 44px; font-weight: 700; letter-spacing: -0.8px; }
-    .lede { fill: var(--muted); font-size: 18px; }
     .pill { fill: none; stroke: var(--line); }
     .pill-text { fill: var(--muted); font-size: 13px; }
     .focus { fill: var(--text); font-size: 16px; font-weight: 600; opacity: 0; animation: focus 15s infinite; }
@@ -73,20 +72,19 @@
   </style>
 
   <g class="sans">
-    <text class="eyebrow fade d1" x="2" y="38">DEVELOPER · LIFELONG LEARNER</text>
-    <text class="name fade d2" x="0" y="92">Hi, I'm Amit Gupta</text>
-    <text class="lede fade d3" x="2" y="128">I build things with AI and IoT, and I'm always learning something new.</text>
+    <text class="eyebrow fade d1" x="2" y="58">DEVELOPER · LIFELONG LEARNER</text>
+    <text class="name fade d2" x="0" y="112">Hi, I'm Amit Gupta</text>
   </g>
 
   <g class="fade d4">
-    <rect class="pill" x="2.5" y="152.5" width="74" height="26" rx="13"/>
-    <text class="pill-text mono" x="39.5" y="170" text-anchor="middle">focus</text>
+    <rect class="pill" x="2.5" y="136.5" width="74" height="26" rx="13"/>
+    <text class="pill-text mono" x="39.5" y="154" text-anchor="middle">focus</text>
     <g class="mono">
-      <text class="focus" x="92" y="171">Artificial Intelligence</text>
-      <text class="focus" x="92" y="171">Internet of Things</text>
-      <text class="focus" x="92" y="171">Computer Vision</text>
-      <text class="focus" x="92" y="171">Machine &amp; Deep Learning</text>
-      <text class="focus" x="92" y="171">Edge Computing</text>
+      <text class="focus" x="92" y="155">Artificial Intelligence</text>
+      <text class="focus" x="92" y="155">Internet of Things</text>
+      <text class="focus" x="92" y="155">Computer Vision</text>
+      <text class="focus" x="92" y="155">Machine &amp; Deep Learning</text>
+      <text class="focus" x="92" y="155">Edge Computing</text>
     </g>
   </g>
 
