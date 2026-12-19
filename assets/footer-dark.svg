@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="180" viewBox="0 0 860 180" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="194" viewBox="0 0 860 194" role="img" aria-labelledby="t">
   <title id="t">I'm open to collaborations. The robot waves goodbye and sends a paper plane.</title>
   <style>
-    :root { --text: #f0f6fc; --muted: #9198a1; --accent: #4493f8; --line: #3d444d; --shell: #212830; --stroke: #9198a1; --screen: #0d1117; --eye: #79c0ff; }
+    :root { --text: #f0f6fc; --muted: #9198a1; --accent: #4493f8; --line: #3d444d; --shell: #212830; --stroke: #9198a1; --screen: #0d1117; --eye: #79c0ff; --hat: #da3633; --fur: #e6edf3; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
     .lede { fill: var(--muted); font-size: 18px; }
 
@@ -56,10 +56,18 @@
       68%, 100% { stroke-dashoffset: 0; opacity: 0; }
     }
 
+    /* Seasonal: a Santa hat. To take it off, delete this block and the "hat" group below. */
+    .wave, .led, .stalk { display: none; }
+    .hat { transform-origin: 752px 41px; animation: hat 3.4s ease-in-out infinite; }
+    .hat path, .hat rect, .hat circle { stroke: var(--stroke); stroke-width: 2.5; stroke-linejoin: round; }
+    @keyframes hat { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; }
     }
   </style>
+  <!-- Everything sits 14px lower, leaving room for the hat. -->
+  <g transform="translate(0 14)">
 
   <g class="sans">
     <text class="lede" x="1" y="92">I'm open to collaborations. Let's build something together.</text>
@@ -70,7 +78,7 @@
   <!-- The same robot as the header, moved left and up a little. -->
   <g class="bot">
     <g transform="translate(-100 -14)">
-      <line x1="752" y1="40" x2="752" y2="27" stroke="var(--stroke)" stroke-width="2.5" stroke-linecap="round"/>
+      <line class="stalk" x1="752" y1="40" x2="752" y2="27" stroke="var(--stroke)" stroke-width="2.5" stroke-linecap="round"/>
       <circle class="led" cx="752" cy="22" r="5"/>
       <path class="limb" d="M722 118 Q706 126 708 142"/>
       <circle class="shell" cx="708" cy="147" r="6"/>
@@ -92,6 +100,11 @@
       <ellipse class="eye" cx="741" cy="67" rx="5" ry="6"/>
       <ellipse class="eye" cx="763" cy="67" rx="5" ry="6"/>
       <path class="mouth" d="M745 79 Q752 84 759 79"/>
+      <g class="hat">
+        <path d="M714 44 Q722 12 760 7 Q792 5 806 25 Q790 19 778 23 Q788 32 790 44 Z" fill="var(--hat)"/>
+        <rect x="706" y="34" width="92" height="14" rx="7" fill="var(--fur)"/>
+        <circle cx="807" cy="26" r="7" fill="var(--fur)"/>
+      </g>
     </g>
   </g>
 
@@ -106,5 +119,6 @@
   <g class="plane">
     <polygon points="12,0 -8,-7 -4,0 -8,7"/>
     <line x1="-4" y1="0" x2="12" y2="0"/>
+  </g>
   </g>
 </svg>
