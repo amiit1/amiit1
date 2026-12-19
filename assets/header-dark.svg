@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="200" viewBox="0 0 860 200" role="img" aria-labelledby="t">
+  <title id="t">Hi, I'm Amit Gupta. Developer and lifelong learner working on AI and IoT.</title>
+  <style>
+    :root { --text: #f0f6fc; --muted: #9198a1; --accent: #4493f8; --line: #3d444d; --node: #0d1117; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .eyebrow { fill: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: 2.4px; }
+    .name { fill: var(--text); font-size: 44px; font-weight: 700; letter-spacing: -0.8px; }
+    .lede { fill: var(--muted); font-size: 18px; }
+    .pill { fill: none; stroke: var(--line); }
+    .pill-text { fill: var(--muted); font-size: 13px; }
+    .focus { fill: var(--text); font-size: 16px; font-weight: 600; opacity: 0; animation: focus 15s infinite; }
+    .focus:nth-of-type(2) { animation-delay: 3s; }
+    .focus:nth-of-type(3) { animation-delay: 6s; }
+    .focus:nth-of-type(4) { animation-delay: 9s; }
+    .focus:nth-of-type(5) { animation-delay: 12s; }
+    @keyframes focus {
+      0%   { opacity: 0; transform: translateY(8px); }
+      3%   { opacity: 1; transform: translateY(0); }
+      17%  { opacity: 1; transform: translateY(0); }
+      20%  { opacity: 0; transform: translateY(-8px); }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+    .fade { opacity: 0; animation: fade .7s ease-out forwards; }
+    .d1 { animation-delay: .05s; } .d2 { animation-delay: .15s; } .d3 { animation-delay: .3s; } .d4 { animation-delay: .45s; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .edge { stroke: var(--line); stroke-width: 1.5; }
+    .signal { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 14 200; stroke-dashoffset: 14; animation: signal 4s linear infinite; }
+    .s2 { animation-delay: .8s; } .s3 { animation-delay: 1.6s; } .s4 { animation-delay: 2.4s; } .s5 { animation-delay: 3.2s; }
+    @keyframes signal { 0% { stroke-dashoffset: 14; } 40%, 100% { stroke-dashoffset: -100; } }
+    .node { fill: var(--node); stroke: var(--muted); stroke-width: 1.5; }
+    .hub { fill: var(--accent); }
+    .ring { fill: none; stroke: var(--accent); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ring 3s ease-out infinite; }
+    @keyframes ring { from { opacity: .6; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .focus, .fade, .signal, .ring { animation: none; }
+      .fade { opacity: 1; }
+      .focus:nth-of-type(1) { opacity: 1; }
+      .signal, .ring { display: none; }
+    }
+  </style>
+
+  <g class="sans">
+    <text class="eyebrow fade d1" x="2" y="38">DEVELOPER · LIFELONG LEARNER</text>
+    <text class="name fade d2" x="0" y="92">Hi, I'm Amit Gupta</text>
+    <text class="lede fade d3" x="2" y="128">I build things with AI and IoT, and I'm always learning something new.</text>
+  </g>
+
+  <g class="fade d4">
+    <rect class="pill" x="2.5" y="152.5" width="74" height="26" rx="13"/>
+    <text class="pill-text mono" x="39.5" y="170" text-anchor="middle">focus</text>
+    <g class="mono">
+      <text class="focus" x="92" y="171">Artificial Intelligence</text>
+      <text class="focus" x="92" y="171">Internet of Things</text>
+      <text class="focus" x="92" y="171">Computer Vision</text>
+      <text class="focus" x="92" y="171">Machine &amp; Deep Learning</text>
+      <text class="focus" x="92" y="171">Edge Computing</text>
+    </g>
+  </g>
+
+  <!-- A small network: devices at the edge talking to a model in the middle. -->
+  <g class="fade d3">
+    <line class="edge" x1="740" y1="100" x2="660" y2="50"/>
+    <line class="edge" x1="740" y1="100" x2="820" y2="44"/>
+    <line class="edge" x1="740" y1="100" x2="836" y2="132"/>
+    <line class="edge" x1="740" y1="100" x2="676" y2="158"/>
+    <line class="edge" x1="740" y1="100" x2="770" y2="176"/>
+    <line class="edge" x1="660" y1="50" x2="620" y2="112"/>
+    <line class="edge" x1="676" y1="158" x2="620" y2="112"/>
+
+    <line pathLength="100" class="signal" x1="660" y1="50" x2="740" y2="100"/>
+    <line pathLength="100" class="signal s2" x1="836" y1="132" x2="740" y2="100"/>
+    <line pathLength="100" class="signal s3" x1="620" y1="112" x2="676" y2="158"/>
+    <line pathLength="100" class="signal s4" x1="820" y1="44" x2="740" y2="100"/>
+    <line pathLength="100" class="signal s5" x1="770" y1="176" x2="740" y2="100"/>
+
+    <circle class="node" cx="660" cy="50" r="6"/>
+    <circle class="node" cx="820" cy="44" r="6"/>
+    <circle class="node" cx="836" cy="132" r="6"/>
+    <circle class="node" cx="676" cy="158" r="6"/>
+    <circle class="node" cx="770" cy="176" r="6"/>
+    <circle class="node" cx="620" cy="112" r="5"/>
+
+    <circle class="ring" cx="740" cy="100" r="10"/>
+    <circle class="hub" cx="740" cy="100" r="10"/>
+  </g>
+</svg>
