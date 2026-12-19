@@ -9,6 +9,7 @@ third-party stats service. Python standard library only.
 import datetime as dt
 import json
 import os
+import random
 import sys
 import urllib.request
 from html import escape
@@ -24,13 +25,13 @@ THEMES = {
         "bg": "#f6f8fa", "border": "#d1d9e0", "text": "#1f2328", "muted": "#59636e", "accent": "#0969da",
         "cells": ["#eff2f5", "#b6e3ff", "#54aeff", "#0969da", "#0a3069"],
         "shell": "#ffffff", "stroke": "#1f2328", "screen": "#1f2328", "eye": "#6cb6ff",
-        "hat": "#cf222e", "fur": "#ffffff",
+        "hat": "#cf222e", "fur": "#ffffff", "snow": "#6aaee8",
     },
     "dark": {
         "bg": "#151b23", "border": "#3d444d", "text": "#f0f6fc", "muted": "#9198a1", "accent": "#4493f8",
         "cells": ["#212830", "#0c2d6b", "#1158c7", "#388bfd", "#9ecbff"],
         "shell": "#212830", "stroke": "#9198a1", "screen": "#0d1117", "eye": "#79c0ff",
-        "hat": "#da3633", "fur": "#e6edf3",
+        "hat": "#da3633", "fur": "#e6edf3", "snow": "#e6edf3",
     },
 }
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
@@ -217,6 +218,36 @@ def mini_robot(t, beam_to, hat=False):
 </g>"""
 
 
+def snow(t, height, count=30, seed=3):
+    """Falling snow (the same flakes as the header), plus its styles. Drawn behind the grid."""
+    rng = random.Random(seed)  # fixed seed, so the snow does not change from day to day
+    flakes = []
+    for i in range(count):
+        x = round(rng.uniform(16, WIDTH - 16), 1)
+        fall = round(rng.uniform(6, 11), 1)
+        delay = round(-rng.uniform(0, fall), 1)  # already falling when the image loads
+        sway = round(rng.uniform(2.4, 4.2), 1)
+        opacity = round(rng.uniform(.7, 1), 2)
+        if i % 3 == 0:
+            shape = (f'<path class="star" transform="translate({x} 0) scale({round(rng.uniform(1.3, 1.9), 2)})" '
+                     'd="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/>')
+        else:
+            shape = f'<circle cx="{x}" cy="0" r="{round(rng.uniform(2, 3.4), 1)}"/>'
+        flakes.append(f'<g class="fall" style="animation-duration:{fall}s;animation-delay:{delay}s;opacity:{opacity}">'
+                      f'<g class="sway" style="animation-duration:{sway}s">{shape}</g></g>')
+    # Clipped to the card's rounded corners, so no flake crosses its border.
+    group = (f'<clipPath id="card"><rect x="1" y="1" width="{WIDTH - 2}" height="{height - 2}" rx="11"/></clipPath>\n'
+             '<g class="snow" clip-path="url(#card)" aria-hidden="true">\n' + "\n".join(flakes) + "\n</g>")
+    style = f"""  .snow circle {{ fill: {t['snow']}; }}
+  .snow .star {{ fill: none; stroke: {t['snow']}; stroke-width: 1.6; stroke-linecap: round; }}
+  .fall {{ animation: fall linear infinite; }}
+  .sway {{ animation: sway ease-in-out infinite alternate; }}
+  @keyframes fall {{ from {{ transform: translateY(-12px); }} to {{ transform: translateY({height + 15}px); }} }}
+  @keyframes sway {{ from {{ transform: translateX(-8px); }} to {{ transform: translateX(8px); }} }}
+  @media (prefers-reduced-motion: reduce) {{ .snow {{ display: none; }} }}"""
+    return group, style
+
+
 def calendar_svg(theme, weeks, total):
     """The contribution calendar, lit up week by week as a little robot scans across it."""
     t = THEMES[theme]
@@ -280,7 +311,16 @@ def calendar_svg(theme, weeks, total):
   @keyframes led {{ 50% {{ opacity: .3; }} }}
   .eye {{ transform-box: fill-box; transform-origin: center; animation: blink 3.5s infinite; }}
   @keyframes blink {{ 0%, 90%, 96%, 100% {{ transform: scaleY(1); }} 93% {{ transform: scaleY(.1); }} }}"""
-    return card(round(y + 32), theme, "\n".join(parts), f"{total:,} contributions in the last year", style)
+    height = round(y + 32)
+    if holiday_season():
+        flakes, snow_style = snow(t, height)
+        # Snow goes first, so it falls behind everything. A solid block behind the squares hides
+        # each flake completely while it passes the grid, instead of letting bits show in the gaps.
+        grid_w = (len(weeks) - 1) * step + cell
+        backing = f'<rect x="{left - 2:g}" y="{top - 2:g}" width="{grid_w + 4:g}" height="{6 * step + cell + 4:g}" rx="3" fill="{t["bg"]}"/>'
+        parts[:0] = [flakes, backing]
+        style += "\n" + snow_style
+    return card(height, theme, "\n".join(parts), f"{total:,} contributions in the last year", style)
 
 
 def terminal_svg(theme):
