@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/header-dark.svg">
-  <img src="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/header-light.svg" width="100%" alt="Hi, I'm Amit Gupta. Developer and lifelong learner working on AI and IoT.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/header-dark.svg?v=2">
+  <img src="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/header-light.svg?v=2" width="100%" alt="Hi, I'm Amit Gupta. Developer and lifelong learner working on AI and IoT.">
 </picture>
 
 <p>
@@ -99,8 +99,8 @@
 <br>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-dark.svg">
-  <img src="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-light.svg" width="100%" alt="I'm open to collaborations. Let's build something together.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-dark.svg?v=2">
+  <img src="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-light.svg?v=2" width="100%" alt="I'm open to collaborations. Let's build something together.">
 </picture>
 
 The quickest way to reach me is [email](mailto:guptaamit1667@gmail.com) or [LinkedIn](https://www.linkedin.com/in/amit-gupta-846955263).
