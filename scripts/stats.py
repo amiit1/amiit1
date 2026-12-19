@@ -138,66 +138,149 @@ def card(height, theme, body, title, style=""):
 """
 
 
+def rolling_number(value, x, y, delay, color):
+    """A number whose digits spin into place like an odometer, plus any words after it ("13 days").
+
+    Each digit is a column of 0-9 written twice, clipped to one line and slid up to the right digit.
+    The resting position is set inline, so without animation the final number simply shows.
+    """
+    digits_w, comma_w, space_w, line = 15.6, 7.5, 7, 32
+    number, _, words = value.partition(" ")
+    parts, cx = [], x
+    for j, ch in enumerate(number):
+        if ch.isdigit():
+            column = "".join(f'<tspan x="{cx:.1f}" dy="{0 if k == 0 else line}">{k % 10}</tspan>' for k in range(20))
+            stop = -(10 + int(ch)) * line
+            parts.append(
+                f'<text class="num roll" style="transform: translateY({stop}px); animation-delay: {delay + j * .07:.2f}s" '
+                f'y="{y}" fill="{color}" font-size="26" font-weight="700">{column}</text>')
+            cx += digits_w
+        else:
+            parts.append(f'<text class="num in" style="animation-delay: {delay:.2f}s" x="{cx:.1f}" y="{y}" fill="{color}" '
+                         f'font-size="26" font-weight="700">{escape(ch)}</text>')
+            cx += comma_w
+    if words:
+        parts.append(f'<text class="num in" style="animation-delay: {delay + .5:.2f}s" x="{cx + space_w:.1f}" y="{y}" '
+                     f'fill="{color}" font-size="26" font-weight="700">{escape(words)}</text>')
+    return "".join(parts)
+
+
 def overview_svg(theme, stats, langs):
+    """The stats card. The numbers roll into place while the robot waits beside them; then it
+    flies down and paints the language bar with its beam, one language after another, and
+    floats back up."""
     t = THEMES[theme]
     tiles = [
         (f"{stats['total']:,}", "contributions this year"),
         (f"{stats['active']}", "active days"),
         (f"{stats['current']} {'day' if stats['current'] == 1 else 'days'}", "current streak"),
-        (f"{stats['longest']} days", "longest streak"),
-        (f"{stats['repos']}", "public repositories"),
     ]
-    pad, gap = 28, 16
-    tile_w = (WIDTH - 2 * pad - gap * (len(tiles) - 1)) / len(tiles)
-    parts = []
+    pad, tile_step = 28, 200
+    parts = [f'<clipPath id="numbers"><rect x="0" y="35" width="{WIDTH}" height="28"/></clipPath>']
     for i, (value, label) in enumerate(tiles):
-        x = pad + i * (tile_w + gap)
-        parts.append(
-            f'<g class="in" style="animation-delay:{i * 0.08:.2f}s">'
-            f'<text x="{x:.1f}" y="58" fill="{t["text"]}" font-size="26" font-weight="700">{escape(value)}</text>'
-            f'<text x="{x:.1f}" y="80" fill="{t["muted"]}" font-size="13">{escape(label)}</text></g>'
-        )
-    parts.append(f'<line x1="{pad}" y1="106.5" x2="{WIDTH - pad}" y2="106.5" stroke="{t["border"]}"/>')
-    parts.append(f'<text class="in" x="{pad}" y="136" fill="{t["text"]}" font-size="14" font-weight="600">Most used languages</text>')
+        x = pad + i * tile_step
+        parts.append(f'<g clip-path="url(#numbers)">{rolling_number(value, x, 58, .1 + i * .12, t["text"])}</g>')
+        parts.append(f'<text class="in" style="animation-delay:{.2 + i * .12:.2f}s" x="{x:.1f}" y="80" '
+                     f'fill="{t["muted"]}" font-size="13">{escape(label)}</text>')
 
-    # One rounded bar, split into a segment per language.
-    bar_w = WIDTH - 2 * pad
-    parts.append(f'<clipPath id="bar"><rect x="{pad}" y="150" width="{bar_w}" height="10" rx="5"/></clipPath>')
-    parts.append(f'<g clip-path="url(#bar)"><g class="grow">')
-    x = pad
+    line_w = WIDTH - 2 * pad
+    parts.append(f'<line class="draw" x1="{pad}" y1="104.5" x2="{WIDTH - pad}" y2="104.5" stroke="{t["border"]}" '
+                 f'stroke-dasharray="{line_w}" style="stroke-dashoffset: 0"/>')
+
+    # Timeline, in seconds: the robot flies to the bar, paints it, then flies home.
+    fly_down, fly_back = (1.2, 1.9), .8
+    bar_y, bar_w, fill_time = 156, line_w, 2.2
+    paint_start = fly_down[1]
+
+    parts.append(f'<clipPath id="bar"><rect x="{pad}" y="{bar_y}" width="{bar_w}" height="10" rx="5"/></clipPath>')
+    parts.append(f'<rect x="{pad}" y="{bar_y}" width="{bar_w}" height="10" rx="5" fill="{t["border"]}" opacity=".5"/>')
+    parts.append('<g clip-path="url(#bar)">')
+    x, clock, done_at = pad, paint_start, []
     for name, share, color in langs:
         w = share * bar_w
-        parts.append(f'<rect x="{x:.2f}" y="150" width="{w + 0.5:.2f}" height="10" fill="{color}"/>')
+        dur = max(fill_time * share, .12)
+        parts.append(f'<rect class="seg" style="animation-duration:{dur:.2f}s;animation-delay:{clock:.2f}s" '
+                     f'x="{x:.2f}" y="{bar_y}" width="{w + 0.5:.2f}" height="10" fill="{color}"/>')
         x += w
-    parts.append("</g></g>")
+        clock += dur
+        done_at.append(clock)
+    paint_end = clock
+    shine = "#ffffff" if theme == "light" else "#c9d1d9"
+    parts.append(f'<defs><linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="{shine}" stop-opacity="0"/>'
+                 f'<stop offset=".5" stop-color="{shine}" stop-opacity=".55"/><stop offset="1" stop-color="{shine}" stop-opacity="0"/>'
+                 f'</linearGradient></defs>')
+    parts.append(f'<rect class="shine" style="animation-delay:{paint_end + fly_back + .3:.2f}s" x="{pad - 90}" y="{bar_y}" '
+                 f'width="90" height="10" fill="url(#shine)"/>')
+    parts.append("</g>")
 
-    # Legend: name and share, flowing left to right.
     x = pad
     for i, (name, share, color) in enumerate(langs):
         label = f"{name} {share * 100:.1f}%"
         parts.append(
-            f'<g class="in" style="animation-delay:{0.5 + i * 0.06:.2f}s">'
-            f'<circle cx="{x + 5}" cy="186" r="5" fill="{color}"/>'
-            f'<text x="{x + 16}" y="190.5" fill="{t["muted"]}" font-size="13">{escape(label)}</text></g>'
+            f'<g class="in" style="animation-delay:{done_at[i] - .1:.2f}s">'
+            f'<circle cx="{x + 5}" cy="192" r="5" fill="{color}"/>'
+            f'<text x="{x + 16}" y="196.5" fill="{t["muted"]}" font-size="13">{escape(label)}</text></g>'
         )
         x += 16 + len(label) * 7.4 + 24
-    return card(216, theme, "\n".join(parts), "GitHub stats and most used languages")
+
+    # The robot: at home in the empty top-right corner, then over the bar while it paints.
+    home, lane_y = (WIDTH - 110, 22), bar_y - 50
+    # The robot hovers over the title's row as it paints, so the title appears just after it passes.
+    passed_title = paint_start + (paint_end - paint_start) * (200 - pad) / bar_w
+    parts.append(f'<text class="in" style="animation-delay:{passed_title:.2f}s" x="{pad}" y="130" fill="{t["text"]}" '
+                 f'font-size="14" font-weight="600">Most used languages</text>')
+    end = paint_end + fly_back
+    pct = lambda sec: f"{sec / end * 100:.2f}%"
+    look = festive.occasion()
+    accessory = festive.dress(look)[0]
+    beam = (f'<polygon class="paint-beam" points="-3,45 3,45 11,{bar_y - lane_y} -11,{bar_y - lane_y}" '
+            f'fill="{t["accent"]}" opacity="0"/>')
+    parts.append(f'<g class="painter" style="transform: translate({home[0]}px, {home[1]}px)">{beam}'
+                 f'{mini_robot(t, theme, None, accessory)}</g>')
+
+    style = f"""  .num {{ font-variant-numeric: tabular-nums; }}
+  .roll {{ animation: roll 1.5s cubic-bezier(.15,.8,.25,1) both; }}
+  @keyframes roll {{ from {{ transform: translateY(0); }} }}
+  .draw {{ animation: draw 1s ease-out .4s both; }}
+  @keyframes draw {{ from {{ stroke-dashoffset: {line_w}; }} }}
+  .seg {{ transform-box: fill-box; transform-origin: left; animation-name: seg; animation-timing-function: linear; animation-fill-mode: both; }}
+  @keyframes seg {{ from {{ transform: scaleX(0); }} }}
+  .shine {{ animation: shine 6s ease-in-out infinite; }}
+  @keyframes shine {{ 0% {{ transform: translateX(0); }} 25%, 100% {{ transform: translateX({bar_w + 90}px); }} }}
+  .painter {{ animation: painter {end:.2f}s both; }}
+  @keyframes painter {{
+    0%, {pct(fly_down[0])} {{ transform: translate({home[0]}px, {home[1]}px); animation-timing-function: ease-in-out; }}
+    {pct(paint_start)} {{ transform: translate({pad}px, {lane_y}px); animation-timing-function: linear; }}
+    {pct(paint_end)} {{ transform: translate({pad + bar_w}px, {lane_y}px); animation-timing-function: ease-in-out; }}
+    100% {{ transform: translate({home[0]}px, {home[1]}px); }}
+  }}
+  .paint-beam {{ animation: paint-beam {end:.2f}s both; }}
+  @keyframes paint-beam {{ 0%, {pct(paint_start - .05)} {{ opacity: 0; }} {pct(paint_start)}, {pct(paint_end)} {{ opacity: .35; }} {pct(paint_end + .15)}, 100% {{ opacity: 0; }} }}
+  .bob {{ animation: bob 1.6s ease-in-out infinite; }}
+  @keyframes bob {{ 50% {{ transform: translateY(-3px); }} }}
+  .led {{ animation: led 1.2s ease-in-out infinite; }}
+  @keyframes led {{ 50% {{ opacity: .3; }} }}
+  .eye {{ transform-box: fill-box; transform-origin: center; animation: blink 3.5s infinite; }}
+  @keyframes blink {{ 0%, 90%, 96%, 100% {{ transform: scaleY(1); }} 93% {{ transform: scaleY(.1); }} }}"""
+    return card(222, theme, "\n".join(parts), "GitHub stats and most used languages", style)
 
 
 def mini_robot(t, theme, beam_to, accessory=None):
     """A small version of the header's robot, centred on x=0, with a scanning beam below it.
 
-    accessory is a festive.LOOKS accessory name, or None for the plain robot.
+    beam_to is where the beam ends (None: no beam). accessory is a festive.LOOKS accessory
+    name, or None for the plain robot.
     """
     extra, hide = festive.mini_accessory(accessory, theme)
     stalk = f'<line x1="0" y1="10" x2="0" y2="5" stroke="{t["stroke"]}" stroke-width="1.75" stroke-linecap="round"/>'
     light = f'<circle class="led" cx="0" cy="3.5" r="2.5" fill="{t["accent"]}"/>'
     antenna = {"antenna": "", "light": stalk}.get(hide, stalk + light)
-    return f"""<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+    beam = "" if beam_to is None else f"""<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="{t['accent']}" stop-opacity=".45"/>
   <stop offset="1" stop-color="{t['accent']}" stop-opacity=".04"/>
 </linearGradient></defs>
-<polygon points="-3,45 3,45 13,{beam_to} -13,{beam_to}" fill="url(#beam)"/>
+<polygon points="-3,45 3,45 13,{beam_to} -13,{beam_to}" fill="url(#beam)"/>"""
+    return f"""{beam}
 <g class="bob">
   {antenna}
   <rect x="-14" y="10" width="28" height="21" rx="7.5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>
@@ -221,7 +304,7 @@ def calendar_svg(theme, weeks, total):
     grid_bottom = top + 7 * step
 
     look = festive.occasion()
-    accessory, fx, _ = festive.LOOKS[look] if look else (None, None, None)
+    accessory, fx, _ = festive.dress(look)
     parts = []
     for label, row in (("Mon", 1), ("Wed", 3), ("Fri", 5)):
         parts.append(f'<text x="28" y="{top + row * step + 9.5:g}" fill="{t["muted"]}" font-size="11">{label}</text>')

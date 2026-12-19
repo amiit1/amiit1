@@ -114,11 +114,16 @@ class OccasionDates(unittest.TestCase):
 
 
 class Decorate(unittest.TestCase):
-    def test_ordinary_day_keeps_the_plain_robot(self):
+    def test_ordinary_day_wears_the_dhaka_topi(self):
         for part in ("header", "footer"):
             for theme in stats.THEMES:
-                svg = template(part, theme)
-                self.assertEqual(festive.decorate(svg, part, theme, None), svg)
+                with self.subTest(part=part, theme=theme):
+                    svg = festive.decorate(template(part, theme), part, theme, None)
+                    ET.fromstring(svg)
+                    self.assertIn('fill="url(#dhaka)"', svg)
+                    self.assertIn(".stalk { display: none; }", svg)  # the topi covers the antenna
+                    self.assertNotIn('class="fx"', svg)  # no snow, confetti or other effect
+                    self.assertIn("Hi!" if part == "header" else "Bye!", svg)
 
     def test_each_occasion_dresses_the_header_and_footer(self):
         for name, (acc, fx, greeting) in MARKS.items():
@@ -130,11 +135,12 @@ class Decorate(unittest.TestCase):
                         ET.fromstring(svg)  # still a valid SVG
                         self.assertIn(acc, svg)
                         self.assertIn(fx, svg)
+                        self.assertNotIn("url(#dhaka)", svg)  # the occasion's look replaces the topi
                     self.assertIn(greeting, header)
                     self.assertIn("Bye!", footer)
 
     def test_hats_hide_the_antenna(self):
-        for name in ("christmas", "new-year", "halloween"):
+        for name in (None, "christmas", "new-year", "halloween"):
             svg = festive.decorate(template("header", "light"), "header", "light", name)
             self.assertIn(".stalk { display: none; }", svg)
         heart = festive.decorate(template("header", "light"), "header", "light", "valentines")
@@ -171,10 +177,14 @@ class DailyRun(unittest.TestCase):
                 files = self.run_on(day)
                 header, calendar = files["header-light.svg"], files["calendar-light.svg"]
                 if name is None:
-                    self.assertEqual(header, template("header", "light"))  # back to the plain robot
-                    self.assertNotIn('class="fx"', calendar)
+                    # Back to the everyday look: the Dhaka topi on every robot, and no effects.
+                    self.assertIn("url(#dhaka)", header)
+                    self.assertIn("url(#dhaka-mini)", calendar)
+                    self.assertIn("url(#dhaka-mini)", files["overview-light.svg"])
+                    self.assertNotIn('class="fx"', header + calendar)
                 else:
                     acc, fx, greeting = MARKS[name]
+                    self.assertNotIn("url(#dhaka", header + calendar)
                     self.assertIn(fx, header)
                     self.assertIn(greeting, header)
                     falls = festive.LOOKS[name][1] in festive.FALLING

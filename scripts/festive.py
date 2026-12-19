@@ -3,7 +3,7 @@
 Each day the stats Action asks occasion() what today is, then dresses the robots
 in the header, footer and calendar for it: an accessory (a hat, a tika, a
 garland...), an effect around the robot (snow, confetti, kites...) and a greeting
-in the header's speech bubble. On ordinary days nothing changes.
+in the header's speech bubble. On ordinary days the robots wear a Nepali Dhaka topi.
 
 Fixed-date occasions repeat every year. Festivals that follow the lunar calendar
 move, so they are listed per year in DATED. Nepal publishes the official dates
@@ -28,6 +28,9 @@ LOOKS = {
     "tihar": ("garland", "lights", "Happy Tihar!"),
 }
 
+# Ordinary days: the robot wears a Nepali Dhaka topi.
+EVERYDAY = ("dhaka", None, None)
+
 # Same dates every year: (first day, last day, occasion), each as (month, day).
 FIXED = [
     ((1, 1), (1, 1), "new-year"),
@@ -37,16 +40,21 @@ FIXED = [
     ((12, 1), (12, 31), "christmas"),
 ]
 
-# Festivals that follow the lunar calendar. These are the expected dates; check
-# them against Nepal's official holiday list when it is published.
+# Festivals that follow the lunar calendar, checked against Hamro Patro
+# (https://www.hamropatro.com/calendar/<BS year>/<month>/).
 DATED = {
     2027: [
+        # Confirmed on Hamro Patro (Falgun 2083): Fagu Purnima on Mar 21 in the hills, Terai Holi on Mar 22.
         ("2027-03-21", "2027-03-22", "holi"),
+        # Confirmed on Hamro Patro: Baishakh 1, 2084 is Apr 14.
         ("2027-04-14", "2027-04-14", "nepali-new-year"),
-        ("2027-09-30", "2027-10-14", "dashain"),
-        ("2027-10-27", "2027-10-31", "tihar"),
+        # Not yet on Hamro Patro (Asoj and Kartik 2084 list no festivals as of Dec 2026).
+        # Expected dates from other calendars: confirm and correct once Hamro Patro has them.
+        ("2027-09-30", "2027-10-14", "dashain"),  # Ghatasthapana to Kojagrat Purnima
+        ("2027-10-27", "2027-10-31", "tihar"),  # Kag Tihar to Bhai Tika
     ],
     2028: [
+        # Confirmed on Hamro Patro: Baishakh 1, 2085 is Apr 13. Other 2028 festivals are not published yet.
         ("2028-04-13", "2028-04-13", "nepali-new-year"),
     ],
 }
@@ -59,6 +67,11 @@ COLORS = {
 PARTY = ["#e5534b", "#f2cc60", "#57ab5a", "#539bf5", "#b083f0", "#f0883e"]
 PURPLE, YELLOW, ORANGE, RED = "#8250df", "#f2cc60", "#f0883e", "#e5534b"
 FALLING = {"snow", "confetti", "hearts", "colors"}  # effects that also suit the calendar card
+
+
+def dress(name):
+    """(accessory, effect, greeting) for an occasion, or the everyday look when name is None."""
+    return LOOKS[name] if name else EVERYDAY
 
 
 def today():
@@ -219,6 +232,15 @@ def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
 
 # --- Accessories on the big robot (header and footer) -------------------------
 
+# The Dhaka fabric: rows of red and green triangles with small black diamonds on cream.
+DHAKA = """<pattern id="{id}" width="8" height="12" patternUnits="userSpaceOnUse" patternTransform="scale({scale})">
+  <rect width="8" height="12" fill="#f4ede2"/>
+  <path d="M0 4 L4 0 L8 4 Z" fill="#b8312f"/>
+  <path d="M2 6 L4 4.6 L6 6 L4 7.4 Z" fill="#2b2b2b"/>
+  <path d="M0 8 L4 12 L8 8 Z" fill="#2f7d4a"/>
+  <circle cx="0" cy="6" r=".9" fill="#e08a2c"/><circle cx="8" cy="6" r=".9" fill="#e08a2c"/>
+</pattern>"""
+
 def accessory(kind, theme, flip=False):
     """(SVG, CSS, what to hide) for the big robot. Coordinates match its head: x 712-792, top at y 40.
 
@@ -229,6 +251,12 @@ def accessory(kind, theme, flip=False):
     wiggle = """    .acc-wiggle { transform-origin: 752px 41px; animation: acc-wiggle 3.4s ease-in-out infinite; }
     @keyframes acc-wiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 """
+    if kind == "dhaka":
+        # Taller on one side, with a gently slanted top, like a real topi.
+        svg = (f'<defs>{DHAKA.format(id="dhaka", scale=1)}</defs>'
+               f'<g class="acc-wiggle"><path d="M714 46 L720 10 Q752 5 784 17 L790 46 Z" fill="url(#dhaka)" {line}/>'
+               f'<path d="M714.5 40 L789.5 40" stroke="#8a1f1d" stroke-width="3" opacity=".55"/></g>')
+        return svg, wiggle, "antenna"
     if kind == "santa":
         # The tip flops away from the speech bubble: left in the header, right in the footer.
         if flip:
@@ -287,6 +315,9 @@ def mini_accessory(kind, theme):
     """(SVG, what to hide) for the small calendar robot: head x -14..14, top at y 10."""
     c = COLORS[theme]
     line = f'stroke="{c["stroke"]}" stroke-width="1.5" stroke-linejoin="round"'
+    if kind == "dhaka":
+        return (f'<defs>{DHAKA.format(id="dhaka-mini", scale=.5)}</defs>'
+                f'<path d="M-12.5 12 L-11 -4 Q0 -6.5 11 -1.5 L12.5 12 Z" fill="url(#dhaka-mini)" {line}/>'), "antenna"
     if kind == "santa":
         # The tip trails behind, since the robot moves to the right.
         return (f'<path d="M12 8 Q9 -4 -3 -6 Q-12 -7 -16 0 Q-10 -2 -6 -1 Q-10 3 -12 8 Z" fill="{c["hat"]}" {line}/>'
@@ -324,10 +355,8 @@ def _swap(svg, old, new):
 
 
 def decorate(svg, part, theme, name):
-    """Dress a plain header or footer template for an occasion (None: leave it plain)."""
-    if not name:
-        return svg
-    kind, fx, greeting = LOOKS[name]
+    """Dress a plain header or footer template for an occasion (None: the everyday Dhaka topi)."""
+    kind, fx, greeting = dress(name)
     css = ""
 
     acc, acc_css, hide = accessory(kind, theme, flip=(part == "footer"))
