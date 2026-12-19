@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="200" viewBox="0 0 860 200" role="img" aria-labelledby="t">
-  <title id="t">Hi, I'm Amit Gupta. Developer and lifelong learner. A small robot waves hello.</title>
+  <title id="t">Hi, I'm Amit Gupta, developer. A small robot waves hello.</title>
   <style>
     :root { --text: #1f2328; --muted: #59636e; --accent: #0969da; --line: #d1d9e0; --shell: #ffffff; --stroke: #1f2328; --screen: #1f2328; --eye: #6cb6ff; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
@@ -73,7 +73,7 @@
 
 
   <g class="sans">
-    <text class="eyebrow fade d1" x="2" y="58">DEVELOPER · LIFELONG LEARNER</text>
+    <text class="eyebrow fade d1" x="2" y="58">DEVELOPER</text>
     <text class="name fade d2" x="0" y="112">Hi, I'm Amit Gupta</text>
   </g>
 

@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amiit1/amiit1/output/header-dark.svg?v=3">
-  <img src="https://raw.githubusercontent.com/amiit1/amiit1/output/header-light.svg?v=3" width="100%" alt="Hi, I'm Amit Gupta. Developer and lifelong learner working on AI and IoT.">
+  <img src="https://raw.githubusercontent.com/amiit1/amiit1/output/header-light.svg?v=3" width="100%" alt="Hi, I'm Amit Gupta, developer.">
 </picture>
 
 <p>
