@@ -98,8 +98,11 @@ def missing_festivals(year):
 
 # --- Effects around the robot -------------------------------------------------
 
-def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
-    """An effect's SVG group and CSS. Drawn first, so it sits behind everything else."""
+def effect(kind, theme, x_min, x_max, height, seed=7, spots=(), sky=None):
+    """An effect's SVG group and CSS. Drawn first, so it sits behind everything else.
+
+    spots: where kites fly. sky: (top, bottom) of the band bats fly in, kept clear of any text.
+    """
     c = COLORS[theme]
     rng = random.Random(seed)  # fixed seed: the same layout every day
     items = []
@@ -211,15 +214,15 @@ def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
 
     elif kind == "bats":
         # Halloween: a few bats flapping across.
-        span = x_max - x_min + 60
+        span = x_max - x_min + 120  # start and end fully out of view, wings and sway included
         for i in range(n(4)):
-            y = round(rng.uniform(16, height * .55))
+            y = round(rng.uniform(*(sky or (16, height * .55))))
             dur = round(rng.uniform(8, 13), 1)
             delay = round(-rng.uniform(0, dur), 1)
             items.append(
                 f'<g class="fx-fly" style="animation-duration:{dur}s;animation-delay:{delay}s">'
                 f'<g class="fx-sway" style="animation-duration:{round(rng.uniform(1.2, 2), 1)}s">'
-                f'<g transform="translate({x_min - 30} {y}) scale(1.9)"><path class="fx-flap" fill="{c["bat"]}" '
+                f'<g transform="translate({x_min - 60} {y}) scale(1.9)"><path class="fx-flap" fill="{c["bat"]}" '
                 f'd="M0 0Q-4-5-11-3Q-8 0-9 4Q-5 1 0 4Q5 1 9 4Q8 0 11-3Q4-5 0 0Z"/></g></g></g>')
         css += f"""    .fx-fly {{ animation: fx-fly linear infinite; }}
     @keyframes fx-fly {{ from {{ transform: translateX(0); }} to {{ transform: translateX({span}px); }} }}
@@ -372,9 +375,11 @@ def decorate(svg, part, theme, name):
 
     height = 200 if part == "header" else 194
     if part == "header":
-        group, fx_css = effect(fx, theme, 8, 852, height, seed=7, spots=[(470, 34), (560, 58), (640, 128)])
+        # Bats stay above the name; the text starts around y=46.
+        group, fx_css = effect(fx, theme, 8, 852, height, seed=7, spots=[(470, 34), (560, 58), (640, 128)], sky=(12, 30))
     else:
-        group, fx_css = effect(fx, theme, 8, 852, height, seed=11, spots=[(818, 128)])
+        # Bats stay above the line of text, which sits around y=106.
+        group, fx_css = effect(fx, theme, 8, 852, height, seed=11, spots=[(818, 128)], sky=(18, 70))
     if group:
         svg = _swap(svg, "  </style>\n", "  </style>\n\n" + group)
         css += fx_css

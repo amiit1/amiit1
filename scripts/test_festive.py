@@ -152,15 +152,15 @@ class DailyRun(unittest.TestCase):
     """The whole daily run, on pretend dates, with the GitHub API replaced by made-up data."""
 
     def run_on(self, day):
-        out = tempfile.mkdtemp()
         env = {"PROFILE_DATE": day, "GITHUB_TOKEN": "test"}
-        with mock.patch.dict(os.environ, env), mock.patch.object(stats, "fetch", return_value=fake_user()), \
-                mock.patch("sys.argv", ["stats.py", "amiit1", out]), mock.patch("builtins.print"):
-            stats.main()
-        files = {}
-        for name in os.listdir(out):
-            with open(os.path.join(out, name), encoding="utf-8") as f:
-                files[name] = f.read()
+        with tempfile.TemporaryDirectory() as out:
+            with mock.patch.dict(os.environ, env), mock.patch.object(stats, "fetch", return_value=fake_user()), \
+                    mock.patch("sys.argv", ["stats.py", "amiit1", out]), mock.patch("builtins.print"):
+                stats.main()
+            files = {}
+            for name in os.listdir(out):
+                with open(os.path.join(out, name), encoding="utf-8") as f:
+                    files[name] = f.read()
         return files
 
     def test_all_images_are_written_and_valid(self):
@@ -191,6 +191,31 @@ class DailyRun(unittest.TestCase):
                     falls = festive.LOOKS[name][1] in festive.FALLING
                     for card in ("calendar", "terminal", "overview", "techstack"):
                         self.assertEqual('class="fx"' in files[f"{card}-light.svg"], falls, card)
+
+    def test_every_day_for_thirteen_months(self):
+        """A full run for every day from Dec 1, 2026 to Dec 31, 2027: every image is valid, no image
+        repeats an id (which would make one shape borrow another's pattern or clip), nothing prints
+        "None", and each occasion shows on exactly its days."""
+        day, last, days_by_look = dt.date(2026, 12, 1), dt.date(2027, 12, 31), {}
+        while day <= last:
+            files = self.run_on(day.isoformat())
+            look = festive.occasion(day)
+            days_by_look[look] = days_by_look.get(look, 0) + 1
+            for name, svg in files.items():
+                with self.subTest(day=day.isoformat(), file=name):
+                    ids = [el.get("id") for el in ET.fromstring(svg).iter() if el.get("id")]
+                    self.assertEqual(len(ids), len(set(ids)), "an id is used twice")
+                    self.assertNotIn("None", svg)
+            with self.subTest(day=day.isoformat()):
+                for part in ("header", "footer"):
+                    self.assertEqual("url(#dhaka)" in files[f"{part}-light.svg"], look is None)
+            day += dt.timedelta(days=1)
+        self.assertEqual(days_by_look, {
+            "christmas": 31 + 5 + 31,  # Dec 2026, Jan 2-6, Dec 2027
+            "new-year": 1, "valentines": 1, "holi": 2, "nepali-new-year": 1,
+            "dashain": 15, "tihar": 5,  # Halloween 2027 falls on Tihar's last day, so Tihar shows
+            None: 396 - 67 - 1 - 1 - 2 - 1 - 15 - 5,
+        })
 
 
 if __name__ == "__main__":
