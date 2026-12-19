@@ -1,5 +1,8 @@
 """Draw the profile's GitHub stats as SVG files, in a light and a dark version.
 
+Also dresses the header and footer robots for today's occasion, if any
+(see festive.py), and writes them next to the stats.
+
 Runs in this repo's GitHub Action once a day, so the README never depends on a
 third-party stats service. Python standard library only.
 
@@ -9,29 +12,29 @@ third-party stats service. Python standard library only.
 import datetime as dt
 import json
 import os
-import random
 import sys
 import urllib.request
 from html import escape
+
+import festive
 
 # Notebook bytes are mostly saved outputs and images, so they would drown out
 # every other language. Add names here to hide them from the bar.
 HIDDEN_LANGUAGES = {"Jupyter Notebook"}
 TOP_LANGUAGES = 6
 WIDTH = 860
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 THEMES = {
     "light": {
         "bg": "#f6f8fa", "border": "#d1d9e0", "text": "#1f2328", "muted": "#59636e", "accent": "#0969da",
         "cells": ["#eff2f5", "#b6e3ff", "#54aeff", "#0969da", "#0a3069"],
         "shell": "#ffffff", "stroke": "#1f2328", "screen": "#1f2328", "eye": "#6cb6ff",
-        "hat": "#cf222e", "fur": "#ffffff", "snow": "#6aaee8",
     },
     "dark": {
         "bg": "#151b23", "border": "#3d444d", "text": "#f0f6fc", "muted": "#9198a1", "accent": "#4493f8",
         "cells": ["#212830", "#0c2d6b", "#1158c7", "#388bfd", "#9ecbff"],
         "shell": "#212830", "stroke": "#9198a1", "screen": "#0d1117", "eye": "#79c0ff",
-        "hat": "#da3633", "fur": "#e6edf3", "snow": "#e6edf3",
     },
 }
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
@@ -181,71 +184,30 @@ def overview_svg(theme, stats, langs):
     return card(216, theme, "\n".join(parts), "GitHub stats and most used languages")
 
 
-def holiday_season(today=None):
-    """December 1 to January 6: the calendar robot wears a Santa hat."""
-    today = today or dt.date.today()
-    return today.month == 12 or (today.month == 1 and today.day <= 6)
+def mini_robot(t, theme, beam_to, accessory=None):
+    """A small version of the header's robot, centred on x=0, with a scanning beam below it.
 
-
-def mini_robot(t, beam_to, hat=False):
-    """A small version of the header's robot, centred on x=0, with a scanning beam below it."""
-    stroke = f'stroke="{t["stroke"]}" stroke-width="1.5" stroke-linejoin="round"'
-    if hat:
-        # The hat's tip trails behind, since the robot moves to the right.
-        top = f"""<path d="M12 8 Q9 -4 -3 -6 Q-12 -7 -16 0 Q-10 -2 -6 -1 Q-10 3 -12 8 Z" fill="{t['hat']}" {stroke}/>
-  <rect x="-15.5" y="5.5" width="31" height="7" rx="3.5" fill="{t['fur']}" {stroke}/>
-  <circle cx="-16.5" cy="0.5" r="2.8" fill="{t['fur']}" {stroke}/>"""
-    else:
-        top = f"""<line x1="0" y1="10" x2="0" y2="5" stroke="{t['stroke']}" stroke-width="1.75" stroke-linecap="round"/>
-  <circle class="led" cx="0" cy="3.5" r="2.5" fill="{t['accent']}"/>"""
-    head = f"""<rect x="-14" y="10" width="28" height="21" rx="7.5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>"""
-    # The antenna sits behind the head; the hat sits on top of it.
-    under, over = ("", top) if hat else (top, "")
+    accessory is a festive.LOOKS accessory name, or None for the plain robot.
+    """
+    extra, hide = festive.mini_accessory(accessory, theme)
+    stalk = f'<line x1="0" y1="10" x2="0" y2="5" stroke="{t["stroke"]}" stroke-width="1.75" stroke-linecap="round"/>'
+    light = f'<circle class="led" cx="0" cy="3.5" r="2.5" fill="{t["accent"]}"/>'
+    antenna = {"antenna": "", "light": stalk}.get(hide, stalk + light)
     return f"""<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="{t['accent']}" stop-opacity=".45"/>
   <stop offset="1" stop-color="{t['accent']}" stop-opacity=".04"/>
 </linearGradient></defs>
 <polygon points="-3,45 3,45 13,{beam_to} -13,{beam_to}" fill="url(#beam)"/>
 <g class="bob">
-  {under}
-  {head}
+  {antenna}
+  <rect x="-14" y="10" width="28" height="21" rx="7.5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>
   <rect x="-10" y="14" width="20" height="13" rx="4" fill="{t['screen']}"/>
   <circle class="eye" cx="-4.5" cy="20.5" r="2" fill="{t['eye']}"/>
   <circle class="eye" cx="4.5" cy="20.5" r="2" fill="{t['eye']}"/>
   <rect x="-9" y="32" width="18" height="12" rx="5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>
   <circle cx="0" cy="44" r="2.5" fill="{t['accent']}"/>
-  {over}
+  {extra}
 </g>"""
-
-
-def snow(t, height, count=30, seed=3):
-    """Falling snow (the same flakes as the header), plus its styles. Drawn behind the grid."""
-    rng = random.Random(seed)  # fixed seed, so the snow does not change from day to day
-    flakes = []
-    for i in range(count):
-        x = round(rng.uniform(16, WIDTH - 16), 1)
-        fall = round(rng.uniform(6, 11), 1)
-        delay = round(-rng.uniform(0, fall), 1)  # already falling when the image loads
-        sway = round(rng.uniform(2.4, 4.2), 1)
-        opacity = round(rng.uniform(.7, 1), 2)
-        if i % 3 == 0:
-            shape = (f'<path class="star" transform="translate({x} 0) scale({round(rng.uniform(1.3, 1.9), 2)})" '
-                     'd="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/>')
-        else:
-            shape = f'<circle cx="{x}" cy="0" r="{round(rng.uniform(2, 3.4), 1)}"/>'
-        flakes.append(f'<g class="fall" style="animation-duration:{fall}s;animation-delay:{delay}s;opacity:{opacity}">'
-                      f'<g class="sway" style="animation-duration:{sway}s">{shape}</g></g>')
-    # Clipped to the card's rounded corners, so no flake crosses its border.
-    group = (f'<clipPath id="card"><rect x="1" y="1" width="{WIDTH - 2}" height="{height - 2}" rx="11"/></clipPath>\n'
-             '<g class="snow" clip-path="url(#card)" aria-hidden="true">\n' + "\n".join(flakes) + "\n</g>")
-    style = f"""  .snow circle {{ fill: {t['snow']}; }}
-  .snow .star {{ fill: none; stroke: {t['snow']}; stroke-width: 1.6; stroke-linecap: round; }}
-  .fall {{ animation: fall linear infinite; }}
-  .sway {{ animation: sway ease-in-out infinite alternate; }}
-  @keyframes fall {{ from {{ transform: translateY(-12px); }} to {{ transform: translateY({height + 15}px); }} }}
-  @keyframes sway {{ from {{ transform: translateX(-8px); }} to {{ transform: translateX(8px); }} }}
-  @media (prefers-reduced-motion: reduce) {{ .snow {{ display: none; }} }}"""
-    return group, style
 
 
 def calendar_svg(theme, weeks, total):
@@ -258,6 +220,8 @@ def calendar_svg(theme, weeks, total):
     x1 = left + (len(weeks) - 1) * step + cell / 2
     grid_bottom = top + 7 * step
 
+    look = festive.occasion()
+    accessory, fx, _ = festive.LOOKS[look] if look else (None, None, None)
     parts = []
     for label, row in (("Mon", 1), ("Wed", 3), ("Fri", 5)):
         parts.append(f'<text x="28" y="{top + row * step + 9.5:g}" fill="{t["muted"]}" font-size="11">{label}</text>')
@@ -281,7 +245,7 @@ def calendar_svg(theme, weeks, total):
             )
 
     # The robot hovers 18px below the card's top edge (room for a hat); its beam reaches the grid's bottom row.
-    parts.append(f'<g class="scan"><g transform="translate(0 18)">{mini_robot(t, grid_bottom - 20, hat=holiday_season())}</g></g>')
+    parts.append(f'<g class="scan"><g transform="translate(0 18)">{mini_robot(t, theme, grid_bottom - 20, accessory)}</g></g>')
 
     # Total on the left, "Less ... More" legend on the right, like GitHub.
     y = grid_bottom + 12
@@ -312,14 +276,16 @@ def calendar_svg(theme, weeks, total):
   .eye {{ transform-box: fill-box; transform-origin: center; animation: blink 3.5s infinite; }}
   @keyframes blink {{ 0%, 90%, 96%, 100% {{ transform: scaleY(1); }} 93% {{ transform: scaleY(.1); }} }}"""
     height = round(y + 32)
-    if holiday_season():
-        flakes, snow_style = snow(t, height)
-        # Snow goes first, so it falls behind everything. A solid block behind the squares hides
-        # each flake completely while it passes the grid, instead of letting bits show in the gaps.
+    if fx in festive.FALLING:
+        group, fx_style = festive.effect(fx, theme, 16, WIDTH - 16, height, seed=3)
+        # The effect goes first, so it falls behind everything, clipped to the card's rounded corners.
+        # A solid block behind the squares hides each piece completely while it passes the grid,
+        # instead of letting bits show in the gaps.
+        clip = f'<clipPath id="card"><rect x="1" y="1" width="{WIDTH - 2}" height="{height - 2}" rx="11"/></clipPath>'
         grid_w = (len(weeks) - 1) * step + cell
         backing = f'<rect x="{left - 2:g}" y="{top - 2:g}" width="{grid_w + 4:g}" height="{6 * step + cell + 4:g}" rx="3" fill="{t["bg"]}"/>'
-        parts[:0] = [flakes, backing]
-        style += "\n" + snow_style
+        parts[:0] = [clip, f'<g clip-path="url(#card)">{group}</g>', backing]
+        style += "\n" + fx_style
     return card(height, theme, "\n".join(parts), f"{total:,} contributions in the last year", style)
 
 
@@ -419,7 +385,24 @@ def main():
         for name, svg in files.items():
             with open(os.path.join(out, name), "w", encoding="utf-8") as f:
                 f.write(svg)
-    print(f"Wrote stats for {login} to {out}: {stats}")
+
+    # The README shows the header and footer from the output branch, so they change with the occasion.
+    look = festive.occasion()
+    for name in ("header", "footer"):
+        for theme in THEMES:
+            with open(os.path.join(ROOT, "assets", f"{name}-{theme}.svg"), encoding="utf-8") as f:
+                svg = festive.decorate(f.read(), name, theme, look)
+            with open(os.path.join(out, f"{name}-{theme}.svg"), "w", encoding="utf-8") as f:
+                f.write(svg)
+    print(f"Wrote stats for {login} to {out}: {stats}; occasion: {look or 'none'}")
+
+    # From December on, check next year's dates, so there is time to add them before Holi.
+    day = festive.today()
+    year = day.year + (1 if day.month == 12 else 0)
+    missing = festive.missing_festivals(year)
+    if missing:
+        # Shows as a warning on the Action's run page.
+        print(f"::warning::No {year} dates yet for {', '.join(missing)}. Add them to DATED in scripts/festive.py.")
 
 
 if __name__ == "__main__":
