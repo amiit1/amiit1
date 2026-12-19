@@ -12,9 +12,10 @@
 
 ### About me
 
-- **Working on** projects in AI and IoT
-- **Learning** advanced machine learning and edge computing
-- **Ask me about** anything tech
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amiit1/amiit1/output/terminal-dark.svg">
+  <img src="https://raw.githubusercontent.com/amiit1/amiit1/output/terminal-light.svg" width="100%" alt="Amit Gupta, developer and lifelong learner. Working on AI and IoT projects. Learning advanced machine learning and edge computing. Ask me about anything tech.">
+</picture>
 
 ### Tech stack
 
@@ -95,6 +96,11 @@
 
 <sub>Drawn every day by a GitHub Action in this repo, so these never depend on an outside service.</sub>
 
-### Let's build something together
+<br>
 
-I'm open to collaborations. The quickest way to reach me is [email](mailto:guptaamit1667@gmail.com) or [LinkedIn](https://www.linkedin.com/in/amit-gupta-846955263).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-dark.svg">
+  <img src="https://raw.githubusercontent.com/amiit1/amiit1/main/assets/footer-light.svg" width="100%" alt="Thanks for visiting! I'm open to collaborations. Let's build something together.">
+</picture>
+
+The quickest way to reach me is [email](mailto:guptaamit1667@gmail.com) or [LinkedIn](https://www.linkedin.com/in/amit-gupta-846955263).

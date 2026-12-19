@@ -21,16 +21,19 @@ WIDTH = 860
 
 THEMES = {
     "light": {
-        "bg": "#f6f8fa", "border": "#d1d9e0", "text": "#1f2328", "muted": "#59636e",
+        "bg": "#f6f8fa", "border": "#d1d9e0", "text": "#1f2328", "muted": "#59636e", "accent": "#0969da",
         "cells": ["#eff2f5", "#b6e3ff", "#54aeff", "#0969da", "#0a3069"],
+        "shell": "#ffffff", "stroke": "#1f2328", "screen": "#1f2328", "eye": "#6cb6ff",
     },
     "dark": {
-        "bg": "#151b23", "border": "#3d444d", "text": "#f0f6fc", "muted": "#9198a1",
+        "bg": "#151b23", "border": "#3d444d", "text": "#f0f6fc", "muted": "#9198a1", "accent": "#4493f8",
         "cells": ["#212830", "#0c2d6b", "#1158c7", "#388bfd", "#9ecbff"],
+        "shell": "#212830", "stroke": "#9198a1", "screen": "#0d1117", "eye": "#79c0ff",
     },
 }
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
 
 QUERY = """
 query($login: String!) {
@@ -38,6 +41,9 @@ query($login: String!) {
     repositories(ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false, first: 100) {
       totalCount
       nodes { languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
+    }
+    recent: repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 5, orderBy: {field: PUSHED_AT, direction: DESC}) {
+      nodes { name pushedAt }
     }
     contributionsCollection {
       contributionCalendar {
@@ -104,7 +110,7 @@ def languages(repos):
     return top
 
 
-def card(height, theme, body, title):
+def card(height, theme, body, title, style=""):
     t = THEMES[theme]
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}" role="img" aria-label="{escape(title)}">
 <title>{escape(title)}</title>
@@ -114,11 +120,13 @@ def card(height, theme, body, title):
   @keyframes in {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
   .grow {{ transform-box: fill-box; transform-origin: left; transform: scaleX(0); animation: grow .9s cubic-bezier(.2,.7,.2,1) .3s forwards; }}
   @keyframes grow {{ to {{ transform: scaleX(1); }} }}
-  .cell {{ opacity: 0; animation: cell .4s ease-out forwards; }}
-  @keyframes cell {{ to {{ opacity: 1; }} }}
+  .mono {{ font-family: {MONO}; }}
+{style}
   @media (prefers-reduced-motion: reduce) {{
-    .in, .cell {{ animation: none; opacity: 1; }}
-    .grow {{ animation: none; transform: none; }}
+    * {{ animation: none !important; }}
+    .in, .line {{ opacity: 1; }}
+    .grow, .type {{ transform: none; }}
+    .scan {{ display: none; }}
   }}
 </style>
 <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="12" fill="{t['bg']}" stroke="{t['border']}"/>
@@ -173,14 +181,36 @@ def overview_svg(theme, stats, langs):
     return card(216, theme, "\n".join(parts), "GitHub stats and most used languages")
 
 
+def mini_robot(t, beam_to):
+    """A small version of the header's robot, centred on x=0, with a scanning beam below it."""
+    return f"""<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="{t['accent']}" stop-opacity=".45"/>
+  <stop offset="1" stop-color="{t['accent']}" stop-opacity=".04"/>
+</linearGradient></defs>
+<polygon points="-3,45 3,45 13,{beam_to} -13,{beam_to}" fill="url(#beam)"/>
+<g class="bob">
+  <line x1="0" y1="10" x2="0" y2="5" stroke="{t['stroke']}" stroke-width="1.75" stroke-linecap="round"/>
+  <circle class="led" cx="0" cy="3.5" r="2.5" fill="{t['accent']}"/>
+  <rect x="-14" y="10" width="28" height="21" rx="7.5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>
+  <rect x="-10" y="14" width="20" height="13" rx="4" fill="{t['screen']}"/>
+  <circle class="eye" cx="-4.5" cy="20.5" r="2" fill="{t['eye']}"/>
+  <circle class="eye" cx="4.5" cy="20.5" r="2" fill="{t['eye']}"/>
+  <rect x="-9" y="32" width="18" height="12" rx="5" fill="{t['shell']}" stroke="{t['stroke']}" stroke-width="1.75"/>
+  <circle cx="0" cy="44" r="2.5" fill="{t['accent']}"/>
+</g>"""
+
+
 def calendar_svg(theme, weeks, total):
+    """The contribution calendar, lit up week by week as a little robot scans across it."""
     t = THEMES[theme]
     cell, step = 11.5, 14.5
-    left, top = 62, 66
-    parts = [
-        f'<text class="in" x="28" y="30" fill="{t["text"]}" font-size="14" font-weight="600">'
-        f'{total:,} contributions in the last year</text>'
-    ]
+    left, top = 62, 84
+    delay, sweep, cycle = 0.4, 6.0, 8.0  # the robot crosses the grid in `sweep` seconds
+    x0 = left + cell / 2
+    x1 = left + (len(weeks) - 1) * step + cell / 2
+    grid_bottom = top + 7 * step
+
+    parts = []
     for label, row in (("Mon", 1), ("Wed", 3), ("Fri", 5)):
         parts.append(f'<text x="28" y="{top + row * step + 9.5:g}" fill="{t["muted"]}" font-size="11">{label}</text>')
 
@@ -192,22 +222,126 @@ def calendar_svg(theme, weeks, total):
             if last_month is not None or first.day <= 7:
                 parts.append(f'<text x="{x:g}" y="{top - 9}" fill="{t["muted"]}" font-size="11">{first.strftime("%b")}</text>')
             last_month = first.month
+        # When the robot's beam reaches this column.
+        lit_at = delay + sweep * col / max(len(weeks) - 1, 1)
         for day in week["contributionDays"]:
             row = (dt.date.fromisoformat(day["date"]).weekday() + 1) % 7  # Sunday on top, like GitHub
-            fill = t["cells"][LEVELS.index(day["contributionLevel"])]
+            level = LEVELS.index(day["contributionLevel"])
+            lit = f' class="lit" style="animation-delay:{lit_at:.2f}s"' if level else ""
             parts.append(
-                f'<rect class="cell" style="animation-delay:{col * 0.012:.3f}s" x="{x:g}" y="{top + row * step:g}" '
-                f'width="{cell}" height="{cell}" rx="2.5" fill="{fill}"/>'
+                f'<rect{lit} x="{x:g}" y="{top + row * step:g}" width="{cell}" height="{cell}" rx="2.5" fill="{t["cells"][level]}"/>'
             )
 
-    # "Less ... More" legend, bottom right.
-    y = top + 7 * step + 12
+    # The robot hovers 12px below the card's top edge; its beam reaches the grid's bottom row.
+    parts.append(f'<g class="scan"><g transform="translate(0 12)">{mini_robot(t, grid_bottom - 14)}</g></g>')
+
+    # Total on the left, "Less ... More" legend on the right, like GitHub.
+    y = grid_bottom + 12
+    parts.append(
+        f'<text class="in" x="28" y="{y + 10:g}" fill="{t["text"]}" font-size="13" font-weight="600">'
+        f'{total:,} contributions in the last year</text>'
+    )
     x = left + 47 * step + cell - 32  # so "More" ends where the grid ends
     parts.append(f'<text x="{x - 8:g}" y="{y + 9.5:g}" fill="{t["muted"]}" font-size="11" text-anchor="end">Less</text>')
     for i, color in enumerate(t["cells"]):
         parts.append(f'<rect x="{x + i * step:g}" y="{y:g}" width="{cell}" height="{cell}" rx="2.5" fill="{color}"/>')
     parts.append(f'<text x="{x + 5 * step + 4:g}" y="{y + 9.5:g}" fill="{t["muted"]}" font-size="11">More</text>')
-    return card(round(y + 32), theme, "\n".join(parts), f"{total:,} contributions in the last year")
+
+    end = sweep / cycle * 100
+    style = f"""  .lit {{ animation: lit .5s ease-out both; }}
+  @keyframes lit {{ from {{ fill: {t['cells'][0]}; }} 40% {{ fill: {t['eye']}; }} }}
+  .scan {{ opacity: 0; animation: scan {cycle}s linear {delay}s infinite; }}
+  @keyframes scan {{
+    0% {{ transform: translateX({x0:g}px); opacity: 0; }}
+    4% {{ opacity: 1; }}
+    {end:g}% {{ transform: translateX({x1:g}px); opacity: 1; }}
+    {end + 6:g}%, 100% {{ transform: translateX({x1:g}px); opacity: 0; }}
+  }}
+  .bob {{ animation: bob 1.6s ease-in-out infinite; }}
+  @keyframes bob {{ 50% {{ transform: translateY(-3px); }} }}
+  .led {{ animation: led 1.2s ease-in-out infinite; }}
+  @keyframes led {{ 50% {{ opacity: .3; }} }}
+  .eye {{ transform-box: fill-box; transform-origin: center; animation: blink 3.5s infinite; }}
+  @keyframes blink {{ 0%, 90%, 96%, 100% {{ transform: scaleY(1); }} 93% {{ transform: scaleY(.1); }} }}"""
+    return card(round(y + 32), theme, "\n".join(parts), f"{total:,} contributions in the last year", style)
+
+
+def terminal_svg(theme, latest):
+    """A terminal window that types out a short introduction, ending with the latest push."""
+    t = THEMES[theme]
+    repo, pushed = latest
+    lines = [
+        ("cmd", "whoami"),
+        ("out", "Amit Gupta, developer and lifelong learner"),
+        ("cmd", "cat now.txt"),
+        ("row", "working on", "AI and IoT projects"),
+        ("row", "learning", "advanced ML and edge computing"),
+        ("row", "ask me about", "anything tech"),
+        ("cmd", "git log -1"),
+        ("row", "last push", f"{repo} · {pushed}"),
+        ("end",),
+    ]
+    char_w, x, y0, gap = 8.6, 28, 74, 23
+    parts = [
+        f'<circle cx="26" cy="22" r="5.5" fill="#ff5f57"/><circle cx="44" cy="22" r="5.5" fill="#febc2e"/>'
+        f'<circle cx="62" cy="22" r="5.5" fill="#28c840"/>',
+        f'<text class="mono" x="{WIDTH / 2:g}" y="26" fill="{t["muted"]}" font-size="12" text-anchor="middle">amit@github: ~</text>',
+        f'<line x1="1" y1="43.5" x2="{WIDTH - 1}" y2="43.5" stroke="{t["border"]}"/>',
+    ]
+    clock = 0.4
+    for i, (kind, *text) in enumerate(lines):
+        y = y0 + i * gap
+        show = f'style="animation-delay:{clock:.2f}s"'
+        if kind in ("cmd", "end"):
+            prompt = f'<text class="mono" x="{x}" y="{y}" fill="{t["accent"]}" font-size="14" font-weight="700">$</text>'
+            if kind == "end":
+                parts.append(
+                    f'<g class="line" {show}>{prompt}<rect class="cursor" x="{x + 18}" y="{y - 13}" width="8.5" height="16" fill="{t["accent"]}"/></g>'
+                )
+                break
+            cmd = text[0]
+            typing = len(cmd) * 0.07
+            parts.append(
+                f'<clipPath id="type{i}"><rect class="type" x="{x + 17}" y="{y - 16}" width="{len(cmd) * char_w + 6:g}" height="22" '
+                f'style="animation: type {typing:.2f}s steps({len(cmd)}) {clock + 0.25:.2f}s both"/></clipPath>'
+                f'<g class="line" {show}>{prompt}<text class="mono" x="{x + 18}" y="{y}" fill="{t["text"]}" font-size="14" '
+                f'clip-path="url(#type{i})">{escape(cmd)}</text></g>'
+            )
+            clock += 0.25 + typing + 0.35
+        else:
+            if kind == "out":
+                body = f'<text class="mono" x="{x}" y="{y}" fill="{t["muted"]}" font-size="14">{escape(text[0])}</text>'
+            else:
+                body = (
+                    f'<text class="mono" x="{x}" y="{y}" fill="{t["muted"]}" font-size="14">{escape(text[0])}</text>'
+                    f'<text class="mono" x="{x + 140}" y="{y}" fill="{t["text"]}" font-size="14">{escape(text[1])}</text>'
+                )
+            parts.append(f'<g class="line" {show}>{body}</g>')
+            clock += 0.12
+            if i + 1 < len(lines) and lines[i + 1][0] != "row" and lines[i + 1][0] != "out":
+                clock += 0.45
+
+    style = """  .line { opacity: 0; animation: show .01s linear both; }
+  @keyframes show { to { opacity: 1; } }
+  .type { transform-box: fill-box; transform-origin: left; }
+  @keyframes type { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .cursor { animation: cursor 1s steps(1) infinite; }
+  @keyframes cursor { 50% { opacity: 0; } }"""
+    height = y0 + (len(lines) - 1) * gap + 26
+    summary = (
+        "Terminal: Amit Gupta, developer and lifelong learner. Working on AI and IoT projects, learning advanced ML "
+        f"and edge computing, ask me about anything tech. Last push: {repo}, {pushed}."
+    )
+    return card(height, theme, "\n".join(parts), summary, style)
+
+
+def latest_push(repos, login):
+    """The most recently pushed public repo, skipping this profile repo (the Action pushes it every day)."""
+    for repo in repos:
+        if repo["name"].lower() != login.lower():
+            when = dt.datetime.fromisoformat(repo["pushedAt"].replace("Z", "+00:00"))
+            return repo["name"], f"{when:%b} {when.day}, {when.year}"
+    return "nothing yet", ""
 
 
 def main():
@@ -229,12 +363,14 @@ def main():
         "repos": user["repositories"]["totalCount"],
     }
     langs = languages(user["repositories"]["nodes"])
+    latest = latest_push(user["recent"]["nodes"], login)
 
     os.makedirs(out, exist_ok=True)
     for theme in THEMES:
         files = {
             f"overview-{theme}.svg": overview_svg(theme, stats, langs),
             f"calendar-{theme}.svg": calendar_svg(theme, weeks, calendar["totalContributions"]),
+            f"terminal-{theme}.svg": terminal_svg(theme, latest),
         }
         for name, svg in files.items():
             with open(os.path.join(out, name), "w", encoding="utf-8") as f:

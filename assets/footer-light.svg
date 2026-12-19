@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="180" viewBox="0 0 860 180" role="img" aria-labelledby="t">
+  <title id="t">Thanks for visiting! I'm open to collaborations. The robot waves goodbye and sends a paper plane.</title>
+  <style>
+    :root { --text: #1f2328; --muted: #59636e; --accent: #0969da; --line: #d1d9e0; --shell: #ffffff; --stroke: #1f2328; --screen: #1f2328; --eye: #6cb6ff; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+    .title { fill: var(--text); font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+    .lede { fill: var(--muted); font-size: 16px; }
+
+    .shell { fill: var(--shell); stroke: var(--stroke); stroke-width: 2.5; stroke-linejoin: round; }
+    .limb { fill: none; stroke: var(--stroke); stroke-width: 6; stroke-linecap: round; }
+    .screen { fill: var(--screen); }
+    .eye { fill: var(--eye); transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+    .mouth { fill: none; stroke: var(--eye); stroke-width: 2.5; stroke-linecap: round; }
+    .led { fill: var(--accent); animation: led 1.8s ease-in-out infinite; }
+    .bar { fill: var(--accent); transform-box: fill-box; transform-origin: bottom; animation: think 1.2s ease-in-out infinite; }
+    .b2 { animation-delay: .2s; } .b3 { animation-delay: .4s; }
+    .bot { animation: hover 3.4s ease-in-out infinite; }
+    .shadow { fill: var(--line); transform-box: fill-box; transform-origin: center; animation: shadow 3.4s ease-in-out infinite; }
+    .arm { transform-origin: 682px 104px; animation: bye 7s ease-in-out 1s infinite; }
+    .bubble { opacity: 0; transform-box: fill-box; transform-origin: left bottom; animation: bubble 7s ease-in-out 1s infinite; }
+    .bubble rect, .bubble path { fill: var(--shell); stroke: var(--stroke); stroke-width: 1.5; stroke-linejoin: round; }
+    .bubble text { fill: var(--text); font-size: 13px; font-weight: 700; }
+    .plane, .trail { opacity: 0; }
+    .plane { offset-path: path("M712 70 C 752 104, 800 52, 880 4"); offset-rotate: auto; animation: fly 7s ease-in 1s infinite; }
+    .plane polygon { fill: var(--shell); stroke: var(--stroke); stroke-width: 1.5; stroke-linejoin: round; }
+    .plane line { stroke: var(--stroke); stroke-width: 1.2; }
+    .trail { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 100 100; animation: trail 7s ease-in 1s infinite; }
+
+    @keyframes hover  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.8); opacity: .6; } }
+    @keyframes blink  { 0%, 90%, 96%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.1); } }
+    @keyframes led    { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+    @keyframes think  { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+    @keyframes bye {
+      0%, 34%, 100% { transform: rotate(0); }
+      6%  { transform: rotate(-110deg); }
+      10% { transform: rotate(-92deg); }
+      14% { transform: rotate(-124deg); }
+      18% { transform: rotate(-92deg); }
+      22% { transform: rotate(-124deg); }
+      27% { transform: rotate(-110deg); }
+    }
+    @keyframes bubble {
+      0%, 4%, 32%, 100% { opacity: 0; transform: scale(.6); }
+      8%, 27% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes fly {
+      0%, 24% { offset-distance: 0%; opacity: 0; }
+      27% { opacity: 1; }
+      52% { offset-distance: 100%; opacity: 1; }
+      53%, 100% { offset-distance: 100%; opacity: 0; }
+    }
+    @keyframes trail {
+      0%, 24% { stroke-dashoffset: 100; opacity: 0; }
+      27% { opacity: .45; }
+      52% { stroke-dashoffset: 0; opacity: .45; }
+      68%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+    }
+  </style>
+
+  <g class="sans">
+    <text class="title" x="0" y="78">Thanks for visiting!</text>
+    <text class="lede" x="1" y="110">I'm open to collaborations. Let's build something together.</text>
+  </g>
+
+  <ellipse class="shadow" cx="652" cy="168" rx="30" ry="4"/>
+
+  <!-- The same robot as the header, moved left and up a little. -->
+  <g class="bot">
+    <g transform="translate(-100 -14)">
+      <line x1="752" y1="40" x2="752" y2="27" stroke="var(--stroke)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle class="led" cx="752" cy="22" r="5"/>
+      <path class="limb" d="M722 118 Q706 126 708 142"/>
+      <circle class="shell" cx="708" cy="147" r="6"/>
+    </g>
+    <g class="arm">
+      <path class="limb" d="M682 104 Q698 112 696 128"/>
+      <circle class="shell" cx="696" cy="133" r="6"/>
+    </g>
+    <g transform="translate(-100 -14)">
+      <rect class="shell" x="744" y="98" width="16" height="10" rx="3"/>
+      <rect class="shell" x="722" y="106" width="60" height="52" rx="16"/>
+      <rect class="bar" x="741" y="122" width="4" height="20" rx="2"/>
+      <rect class="bar b2" x="750" y="122" width="4" height="20" rx="2"/>
+      <rect class="bar b3" x="759" y="122" width="4" height="20" rx="2"/>
+      <rect class="shell" x="704" y="60" width="10" height="20" rx="4"/>
+      <rect class="shell" x="790" y="60" width="10" height="20" rx="4"/>
+      <rect class="shell" x="712" y="40" width="80" height="60" rx="20"/>
+      <rect class="screen" x="722" y="50" width="60" height="40" rx="12"/>
+      <ellipse class="eye" cx="741" cy="67" rx="5" ry="6"/>
+      <ellipse class="eye" cx="763" cy="67" rx="5" ry="6"/>
+      <path class="mouth" d="M745 79 Q752 84 759 79"/>
+    </g>
+  </g>
+
+  <g class="bubble">
+    <path d="M574 38 L568 48 L582 38 Z"/>
+    <rect x="550" y="12" width="52" height="26" rx="13"/>
+    <text class="sans" x="576" y="30" text-anchor="middle">Bye!</text>
+  </g>
+
+  <!-- After the wave, a paper plane takes off toward the contact links. -->
+  <path class="trail" pathLength="100" d="M712 70 C 752 104, 800 52, 880 4"/>
+  <g class="plane">
+    <polygon points="12,0 -8,-7 -4,0 -8,7"/>
+    <line x1="-4" y1="0" x2="12" y2="0"/>
+  </g>
+</svg>
