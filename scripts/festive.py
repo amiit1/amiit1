@@ -103,6 +103,9 @@ def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
     c = COLORS[theme]
     rng = random.Random(seed)  # fixed seed: the same layout every day
     items = []
+    # Wider areas get more pieces, so the effect looks equally dense everywhere.
+    density = min(max((x_max - x_min) / 330, 1), 2)
+    n = lambda base: round(base * density)
 
     def drift(inner, rise=False):
         """Wrap a shape so it falls (or rises) at its own pace, swaying a little."""
@@ -123,7 +126,7 @@ def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
     @media (prefers-reduced-motion: reduce) {{ .fx {{ display: none; }} }}
 """
     if kind == "snow":
-        for i in range(26):
+        for i in range(n(26)):
             x = round(rng.uniform(x_min, x_max), 1)
             if i % 3 == 0:
                 shape = (f'<path transform="translate({x} 0) scale({round(rng.uniform(1.3, 1.9), 2)})" fill="none" '
@@ -133,7 +136,7 @@ def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
             items.append(drift(shape))
 
     elif kind == "confetti":
-        for i in range(30):
+        for i in range(n(30)):
             x = round(rng.uniform(x_min, x_max), 1)
             spin = round(rng.uniform(1, 2.4), 1)
             piece = (f'<g class="fx-spin" style="animation-duration:{spin}s">'
@@ -144,7 +147,7 @@ def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
 """
 
     elif kind == "hearts":
-        for i in range(16):
+        for i in range(n(16)):
             x = round(rng.uniform(x_min, x_max), 1)
             s = round(rng.uniform(.9, 1.5), 2)
             color = RED if i % 2 else "#f47eb0"
@@ -153,7 +156,7 @@ def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
 
     elif kind == "colors":
         # Holi: clouds of coloured powder that drift up, grow and fade.
-        for i in range(22):
+        for i in range(n(22)):
             x = round(rng.uniform(x_min, x_max), 1)
             dur = round(rng.uniform(4, 7), 1)
             delay = round(-rng.uniform(0, dur), 1)
@@ -209,7 +212,7 @@ def effect(kind, theme, x_min, x_max, height, seed=7, spots=()):
     elif kind == "bats":
         # Halloween: a few bats flapping across.
         span = x_max - x_min + 60
-        for i in range(5):
+        for i in range(n(4)):
             y = round(rng.uniform(16, height * .55))
             dur = round(rng.uniform(8, 13), 1)
             delay = round(-rng.uniform(0, dur), 1)
@@ -369,9 +372,9 @@ def decorate(svg, part, theme, name):
 
     height = 200 if part == "header" else 194
     if part == "header":
-        group, fx_css = effect(fx, theme, 520, 852, height, seed=7, spots=[(560, 58), (640, 128)])
+        group, fx_css = effect(fx, theme, 8, 852, height, seed=7, spots=[(470, 34), (560, 58), (640, 128)])
     else:
-        group, fx_css = effect(fx, theme, 480, 852, height, seed=11, spots=[(818, 128)])
+        group, fx_css = effect(fx, theme, 8, 852, height, seed=11, spots=[(818, 128)])
     if group:
         svg = _swap(svg, "  </style>\n", "  </style>\n\n" + group)
         css += fx_css

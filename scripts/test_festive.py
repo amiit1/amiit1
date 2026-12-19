@@ -165,7 +165,7 @@ class DailyRun(unittest.TestCase):
 
     def test_all_images_are_written_and_valid(self):
         files = self.run_on("2027-03-01")
-        expected = {f"{n}-{t}.svg" for n in ("header", "footer", "calendar", "overview", "terminal") for t in stats.THEMES}
+        expected = {f"{n}-{t}.svg" for n in ("header", "footer", "calendar", "overview", "terminal", "techstack") for t in stats.THEMES}
         self.assertEqual(set(files), expected)
         for name, svg in files.items():
             with self.subTest(file=name):
@@ -181,14 +181,16 @@ class DailyRun(unittest.TestCase):
                     self.assertIn("url(#dhaka)", header)
                     self.assertIn("url(#dhaka-mini)", calendar)
                     self.assertIn("url(#dhaka-mini)", files["overview-light.svg"])
-                    self.assertNotIn('class="fx"', header + calendar)
+                    self.assertNotIn('class="fx"', header + calendar + files["terminal-light.svg"] + files["overview-light.svg"] + files["techstack-light.svg"])
                 else:
                     acc, fx, greeting = MARKS[name]
                     self.assertNotIn("url(#dhaka", header + calendar)
                     self.assertIn(fx, header)
                     self.assertIn(greeting, header)
+                    # Falling effects (snow, confetti, hearts, colours) fill every card too.
                     falls = festive.LOOKS[name][1] in festive.FALLING
-                    self.assertEqual('class="fx"' in calendar, falls)
+                    for card in ("calendar", "terminal", "overview", "techstack"):
+                        self.assertEqual('class="fx"' in files[f"{card}-light.svg"], falls, card)
 
 
 if __name__ == "__main__":

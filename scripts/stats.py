@@ -12,6 +12,7 @@ third-party stats service. Python standard library only.
 import datetime as dt
 import json
 import os
+import re
 import sys
 import urllib.request
 from html import escape
@@ -165,6 +166,77 @@ def rolling_number(value, x, y, delay, color):
     return "".join(parts)
 
 
+def backdrop(theme, height, seed):
+    """Today's festive effect for a card (snow, confetti...): SVG parts to put first, so it sits
+    behind everything, clipped to the card's rounded corners, plus its styles. Empty on days
+    without a falling effect."""
+    fx = festive.dress(festive.occasion())[1]
+    if fx not in festive.FALLING:
+        return [], ""
+    group, style = festive.effect(fx, theme, 16, WIDTH - 16, height, seed=seed)
+    clip = f'<clipPath id="card"><rect x="1" y="1" width="{WIDTH - 2}" height="{height - 2}" rx="11"/></clipPath>'
+    return [clip, f'<g clip-path="url(#card)">{group}</g>'], "\n" + style
+
+
+# The tech stack, by group: (name, logo file in assets/icons, logo colour; None keeps the logo's own colours).
+# Logos are from Simple Icons (CC0), plus Devicon (MIT) for C#, Azure and Matplotlib.
+TECH = [
+    ("Languages", [("C", "c", "A8B9CC"), ("C++", "cplusplus", "659AD2"), ("C#", "csharp", None),
+                   ("JavaScript", "javascript", "F7DF1E"), ("TypeScript", "typescript", "3178C6"), ("Python", "python", "4B8BBE")]),
+    ("Frontend", [("HTML5", "html5", "E34F26"), ("CSS", "css", "3C99DC"), ("React", "react", "61DAFB"),
+                  ("Next.js", "nextdotjs", "FFFFFF"), ("Vue.js", "vuedotjs", "4FC08D"), ("Tailwind CSS", "tailwindcss", "06B6D4")]),
+    ("Backend and APIs", [("Node.js", "nodedotjs", "6CC24A"), ("npm", "npm", "CB3837"), ("Express", "express", "FFFFFF"),
+                          ("Django", "django", "44B78B"), ("Flask", "flask", "FFFFFF"), ("FastAPI", "fastapi", "009688")]),
+    ("AI and machine learning", [("PyTorch", "pytorch", "EE4C2C"), ("TensorFlow", "tensorflow", "FF6F00"),
+                                 ("NumPy", "numpy", "4DABCF"), ("pandas", "pandas", "FFFFFF"), ("Matplotlib", "matplotlib", None)]),
+    ("Cloud and DevOps", [("Docker", "docker", "2496ED"), ("Nginx", "nginx", "009639"), ("Google Cloud", "googlecloud", "4285F4"),
+                          ("Azure", "azure", None), ("Firebase", "firebase", "FFCA28")]),
+    ("Databases", [("PostgreSQL", "postgresql", "699ECA"), ("MySQL", "mysql", "4FA3E0"), ("MongoDB", "mongodb", "47A248"),
+                   ("Redis", "redis", "FF4438")]),
+    ("Tools", [("Git", "git", "F05032"), ("GitHub", "github", "FFFFFF"), ("Figma", "figma", "F24E1E")]),
+]
+
+
+def logo(slug, color, x, y, size=14):
+    """A logo from assets/icons, placed as a small nested SVG."""
+    with open(os.path.join(ROOT, "assets", "icons", f"{slug}.svg"), encoding="utf-8") as f:
+        svg = f.read()
+    view = re.search(r'viewBox="([^"]+)"', svg).group(1)
+    inner = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", svg, flags=re.S)
+    inner = re.sub(r"<title>.*?</title>", "", inner, flags=re.S)
+    fill = f' fill="#{color}"' if color else ""
+    return f'<svg x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" viewBox="{view}"{fill}>{inner}</svg>'
+
+
+def techstack_svg(theme):
+    """The tech stack: each group's chips pop in one after another, with today's festive effect behind."""
+    t = THEMES[theme]
+    label_x, chips_x, right, chip_h, gap, row = 28, 208, WIDTH - 28, 26, 8, 36
+    parts, y, n = [], 26, 0
+    chip_bg = "#24292f"
+    edge = "" if theme == "light" else ' stroke="#3d444d"'
+    for group, items in TECH:
+        parts.append(f'<text class="in" style="animation-delay:{n * .03:.2f}s" x="{label_x}" y="{y + 17.5}" '
+                     f'fill="{t["text"]}" font-size="13" font-weight="600">{escape(group)}</text>')
+        x = chips_x
+        for name, slug, color in items:
+            w = 8 + 14 + 6 + len(name) * 6.9 + 10
+            if x + w > right:  # wrap onto the next line
+                x, y = chips_x, y + row
+            parts.append(
+                f'<g class="in" style="animation-delay:{.1 + n * .03:.2f}s">'
+                f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{chip_h}" rx="6" fill="{chip_bg}"{edge}/>'
+                f'{logo(slug, color, x + 8, y + 6)}'
+                f'<text x="{x + 28:.1f}" y="{y + 17.5}" fill="#ffffff" font-size="12" font-weight="600">{escape(name)}</text></g>')
+            x += w + gap
+            n += 1
+        y += row
+    height = y + 10
+    summary = "Tech stack. " + " ".join(f"{g}: {', '.join(i[0] for i in items)}." for g, items in TECH)
+    effect, fx_style = backdrop(theme, height, seed=13)
+    return card(height, theme, "\n".join(effect + parts), summary, fx_style)
+
+
 def overview_svg(theme, stats, langs):
     """The stats card. The numbers roll into place while the robot waits beside them; then it
     flies down and paints the language bar with its beam, one language after another, and
@@ -262,7 +334,8 @@ def overview_svg(theme, stats, langs):
   @keyframes led {{ 50% {{ opacity: .3; }} }}
   .eye {{ transform-box: fill-box; transform-origin: center; animation: blink 3.5s infinite; }}
   @keyframes blink {{ 0%, 90%, 96%, 100% {{ transform: scaleY(1); }} 93% {{ transform: scaleY(.1); }} }}"""
-    return card(222, theme, "\n".join(parts), "GitHub stats and most used languages", style)
+    effect, fx_style = backdrop(theme, 222, seed=5)
+    return card(222, theme, "\n".join(effect + parts), "GitHub stats and most used languages", style + fx_style)
 
 
 def mini_robot(t, theme, beam_to, accessory=None):
@@ -304,7 +377,7 @@ def calendar_svg(theme, weeks, total):
     grid_bottom = top + 7 * step
 
     look = festive.occasion()
-    accessory, fx, _ = festive.dress(look)
+    accessory = festive.dress(look)[0]
     parts = []
     for label, row in (("Mon", 1), ("Wed", 3), ("Fri", 5)):
         parts.append(f'<text x="28" y="{top + row * step + 9.5:g}" fill="{t["muted"]}" font-size="11">{label}</text>')
@@ -359,16 +432,14 @@ def calendar_svg(theme, weeks, total):
   .eye {{ transform-box: fill-box; transform-origin: center; animation: blink 3.5s infinite; }}
   @keyframes blink {{ 0%, 90%, 96%, 100% {{ transform: scaleY(1); }} 93% {{ transform: scaleY(.1); }} }}"""
     height = round(y + 32)
-    if fx in festive.FALLING:
-        group, fx_style = festive.effect(fx, theme, 16, WIDTH - 16, height, seed=3)
-        # The effect goes first, so it falls behind everything, clipped to the card's rounded corners.
-        # A solid block behind the squares hides each piece completely while it passes the grid,
-        # instead of letting bits show in the gaps.
-        clip = f'<clipPath id="card"><rect x="1" y="1" width="{WIDTH - 2}" height="{height - 2}" rx="11"/></clipPath>'
+    effect, fx_style = backdrop(theme, height, seed=3)
+    if effect:
+        # A solid block behind the squares hides each falling piece completely while it passes
+        # the grid, instead of letting bits show in the gaps.
         grid_w = (len(weeks) - 1) * step + cell
         backing = f'<rect x="{left - 2:g}" y="{top - 2:g}" width="{grid_w + 4:g}" height="{6 * step + cell + 4:g}" rx="3" fill="{t["bg"]}"/>'
-        parts[:0] = [clip, f'<g clip-path="url(#card)">{group}</g>', backing]
-        style += "\n" + fx_style
+        parts[:0] = effect + [backing]
+        style += fx_style
     return card(height, theme, "\n".join(parts), f"{total:,} contributions in the last year", style)
 
 
@@ -431,6 +502,9 @@ def terminal_svg(theme):
   .cursor { animation: cursor 1s steps(1) infinite; }
   @keyframes cursor { 50% { opacity: 0; } }"""
     height = y0 + (len(lines) - 1) * gap + 26
+    effect, fx_style = backdrop(theme, height, seed=9)
+    parts[:0] = effect
+    style += fx_style
     summary = (
         "Terminal: Amit Gupta, developer and lifelong learner. Working on AI and IoT projects, learning advanced ML "
         "and edge computing, ask me about anything tech."
@@ -464,6 +538,7 @@ def main():
             f"overview-{theme}.svg": overview_svg(theme, stats, langs),
             f"calendar-{theme}.svg": calendar_svg(theme, weeks, calendar["totalContributions"]),
             f"terminal-{theme}.svg": terminal_svg(theme),
+            f"techstack-{theme}.svg": techstack_svg(theme),
         }
         for name, svg in files.items():
             with open(os.path.join(out, name), "w", encoding="utf-8") as f:
