@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="200" viewBox="0 0 860 200" role="img" aria-labelledby="t">
+  <title id="t">Hi, I'm Amit Gupta, developer. A small robot waves hello.</title>
+  <style>
+    :root { --text: #1f2328; --muted: #59636e; --accent: #0969da; --line: #d1d9e0; --shell: #ffffff; --stroke: #1f2328; --screen: #1f2328; --eye: #6cb6ff; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .eyebrow { fill: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: 2.4px; }
+    .name { fill: var(--text); font-size: 44px; font-weight: 700; letter-spacing: -0.8px; }
+    .pill { fill: none; stroke: var(--line); }
+    .pill-text { fill: var(--muted); font-size: 13px; }
+    .focus { fill: var(--text); font-size: 16px; font-weight: 600; opacity: 0; animation: focus 15s infinite; }
+    .focus:nth-of-type(2) { animation-delay: 3s; }
+    .focus:nth-of-type(3) { animation-delay: 6s; }
+    .focus:nth-of-type(4) { animation-delay: 9s; }
+    .focus:nth-of-type(5) { animation-delay: 12s; }
+    @keyframes focus {
+      0%   { opacity: 0; transform: translateY(8px); }
+      3%   { opacity: 1; transform: translateY(0); }
+      17%  { opacity: 1; transform: translateY(0); }
+      20%  { opacity: 0; transform: translateY(-8px); }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+    .fade { opacity: 0; animation: fade .7s ease-out forwards; }
+    .d1 { animation-delay: .05s; } .d2 { animation-delay: .15s; } .d3 { animation-delay: .3s; } .d4 { animation-delay: .45s; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* The mascot: a small hovering robot that blinks, looks around, thinks and waves. */
+    .shell { fill: var(--shell); stroke: var(--stroke); stroke-width: 2.5; stroke-linejoin: round; }
+    .limb { fill: none; stroke: var(--stroke); stroke-width: 6; stroke-linecap: round; }
+    .screen { fill: var(--screen); }
+    .eye { fill: var(--eye); transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+    .mouth { fill: none; stroke: var(--eye); stroke-width: 2.5; stroke-linecap: round; }
+    .led { fill: var(--accent); animation: led 1.8s ease-in-out infinite; }
+    .wave { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; opacity: 0; animation: wifi 1.8s ease-out infinite; }
+    .w2 { animation-delay: .3s; }
+    .bar { fill: var(--accent); transform-box: fill-box; transform-origin: bottom; animation: think 1.2s ease-in-out infinite; }
+    .b2 { animation-delay: .2s; } .b3 { animation-delay: .4s; }
+    .bot { animation: hover 3.4s ease-in-out infinite; }
+    .shadow { fill: var(--line); transform-box: fill-box; transform-origin: center; animation: shadow 3.4s ease-in-out infinite; }
+    .eyes { animation: look 9s ease-in-out infinite; }
+    .arm { transform-origin: 782px 118px; animation: hello 7s ease-in-out 1s infinite; }
+    .bubble { opacity: 0; transform-box: fill-box; transform-origin: left bottom; animation: bubble 7s ease-in-out 1s infinite; }
+    .bubble rect, .bubble path { fill: var(--shell); stroke: var(--stroke); stroke-width: 1.5; stroke-linejoin: round; }
+    .bubble text { fill: var(--text); font-size: 13px; font-weight: 700; }
+
+    @keyframes hover  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.8); opacity: .6; } }
+    @keyframes blink  { 0%, 90%, 96%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.1); } }
+    @keyframes look   { 0%, 20%, 100% { transform: translateX(0); } 30%, 45% { transform: translateX(3px); } 55%, 70% { transform: translateX(-3px); } }
+    @keyframes led    { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+    @keyframes wifi   { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes think  { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+    @keyframes hello {
+      0%, 34%, 100% { transform: rotate(0); }
+      6%  { transform: rotate(-110deg); }
+      10% { transform: rotate(-92deg); }
+      14% { transform: rotate(-124deg); }
+      18% { transform: rotate(-92deg); }
+      22% { transform: rotate(-124deg); }
+      27% { transform: rotate(-110deg); }
+    }
+    @keyframes bubble {
+      0%, 4%, 32%, 100% { opacity: 0; transform: scale(.6); }
+      8%, 27% { opacity: 1; transform: scale(1); }
+    }
+
+    .acc-wiggle { transform-origin: 752px 41px; animation: acc-wiggle 3.4s ease-in-out infinite; }
+    @keyframes acc-wiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+    .wave, .led { display: none; }
+    .stalk { display: none; }
+    .fx-fall { animation: fx-fall linear infinite; }
+    .fx-rise { animation: fx-rise linear infinite; }
+    .fx-sway { animation: fx-sway ease-in-out infinite alternate; }
+    @keyframes fx-fall { from { transform: translateY(-14px); } to { transform: translateY(216px); } }
+    @keyframes fx-rise { from { transform: translateY(214px); } to { transform: translateY(-16px); } }
+    @keyframes fx-sway { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
+    @media (prefers-reduced-motion: reduce) { .fx { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .acc, .acc * { animation: none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .focus, .fade, .eye, .led, .wave, .bar, .bot, .shadow, .eyes, .arm, .bubble { animation: none; }
+      .fade { opacity: 1; }
+      .focus:nth-of-type(1) { opacity: 1; }
+    }
+  </style>
+
+  <g class="fx" aria-hidden="true">
+    <g class="fx-fall" style="animation-duration:9.3s;animation-delay:-0.7s;opacity:0.81"><g class="fx-sway" style="animation-duration:3.4s"><path transform="translate(281.3 0) scale(1.39)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.2s;animation-delay:-2.7s;opacity:0.73"><g class="fx-sway" style="animation-duration:2.5s"><circle cx="57.0" cy="0" r="2.7" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.6s;animation-delay:-1.5s;opacity:0.98"><g class="fx-sway" style="animation-duration:3.5s"><circle cx="366.3" cy="0" r="3.2" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.9s;animation-delay:-0.5s;opacity:0.79"><g class="fx-sway" style="animation-duration:3.9s"><path transform="translate(495.1 0) scale(1.54)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.5s;animation-delay:-6.1s;opacity:0.87"><g class="fx-sway" style="animation-duration:2.7s"><circle cx="129.8" cy="0" r="2.2" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.7s;animation-delay:-0.5s;opacity:0.76"><g class="fx-sway" style="animation-duration:2.5s"><circle cx="547.2" cy="0" r="2.5" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.6s;animation-delay:-4.5s;opacity:0.79"><g class="fx-sway" style="animation-duration:3.2s"><path transform="translate(582.3 0) scale(1.56)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.2s;animation-delay:-4.1s;opacity:0.96"><g class="fx-sway" style="animation-duration:3.3s"><circle cx="678.5" cy="0" r="3.0" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.9s;animation-delay:-1.3s;opacity:0.93"><g class="fx-sway" style="animation-duration:3.2s"><circle cx="623.7" cy="0" r="2.4" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.2s;animation-delay:-4.1s;opacity:0.87"><g class="fx-sway" style="animation-duration:3.8s"><path transform="translate(136.3 0) scale(1.59)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:9.5s;animation-delay:-5.6s;opacity:0.84"><g class="fx-sway" style="animation-duration:3.4s"><circle cx="746.9" cy="0" r="2.4" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.4s;animation-delay:-5.6s;opacity:0.91"><g class="fx-sway" style="animation-duration:2.5s"><circle cx="716.9" cy="0" r="3.3" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.1s;animation-delay:-2.9s;opacity:0.9"><g class="fx-sway" style="animation-duration:3.1s"><path transform="translate(554.2 0) scale(1.9)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.8s;animation-delay:-0.8s;opacity:0.93"><g class="fx-sway" style="animation-duration:2.5s"><circle cx="27.0" cy="0" r="2.6" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.0s;animation-delay:-7.0s;opacity:0.83"><g class="fx-sway" style="animation-duration:2.5s"><circle cx="117.2" cy="0" r="2.3" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.1s;animation-delay:-8.7s;opacity:0.82"><g class="fx-sway" style="animation-duration:2.9s"><path transform="translate(471.7 0) scale(1.83)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.8s;animation-delay:-1.6s;opacity:0.77"><g class="fx-sway" style="animation-duration:2.7s"><circle cx="310.8" cy="0" r="3.2" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.9s;animation-delay:-2.3s;opacity:0.83"><g class="fx-sway" style="animation-duration:2.4s"><circle cx="204.9" cy="0" r="2.7" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.8s;animation-delay:-7.5s;opacity:0.89"><g class="fx-sway" style="animation-duration:3.3s"><path transform="translate(319.7 0) scale(1.64)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.5s;animation-delay:-8.2s;opacity:0.94"><g class="fx-sway" style="animation-duration:4.0s"><circle cx="578.7" cy="0" r="2.1" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.5s;animation-delay:-4.1s;opacity:0.72"><g class="fx-sway" style="animation-duration:2.5s"><circle cx="339.2" cy="0" r="2.6" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.7s;animation-delay:-0.4s;opacity:0.75"><g class="fx-sway" style="animation-duration:2.4s"><path transform="translate(184.2 0) scale(1.4)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.1s;animation-delay:-5.3s;opacity:0.74"><g class="fx-sway" style="animation-duration:3.5s"><circle cx="93.6" cy="0" r="2.5" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.8s;animation-delay:-1.0s;opacity:1.0"><g class="fx-sway" style="animation-duration:3.9s"><circle cx="220.9" cy="0" r="2.5" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.4s;animation-delay:-0.7s;opacity:0.78"><g class="fx-sway" style="animation-duration:3.0s"><path transform="translate(401.3 0) scale(1.59)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.1s;animation-delay:-5.8s;opacity:0.74"><g class="fx-sway" style="animation-duration:3.4s"><circle cx="707.6" cy="0" r="2.2" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.6s;animation-delay:-8.4s;opacity:0.91"><g class="fx-sway" style="animation-duration:4.0s"><circle cx="466.4" cy="0" r="2.0" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.8s;animation-delay:-5.2s;opacity:0.93"><g class="fx-sway" style="animation-duration:3.4s"><path transform="translate(228.4 0) scale(1.52)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.1s;animation-delay:-9.9s;opacity:0.94"><g class="fx-sway" style="animation-duration:3.9s"><circle cx="286.2" cy="0" r="2.3" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.1s;animation-delay:-3.7s;opacity:0.71"><g class="fx-sway" style="animation-duration:3.0s"><circle cx="698.7" cy="0" r="3.0" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.3s;animation-delay:-5.1s;opacity:0.83"><g class="fx-sway" style="animation-duration:4.1s"><path transform="translate(31.6 0) scale(1.47)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.8s;animation-delay:-3.9s;opacity:0.77"><g class="fx-sway" style="animation-duration:2.8s"><circle cx="798.8" cy="0" r="3.4" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:9.1s;animation-delay:-8.2s;opacity:0.84"><g class="fx-sway" style="animation-duration:3.9s"><circle cx="174.0" cy="0" r="2.3" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.4s;animation-delay:-4.2s;opacity:0.93"><g class="fx-sway" style="animation-duration:4.0s"><path transform="translate(559.1 0) scale(1.78)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.9s;animation-delay:-5.4s;opacity:0.94"><g class="fx-sway" style="animation-duration:3.0s"><circle cx="641.1" cy="0" r="2.7" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.0s;animation-delay:-7.6s;opacity:0.75"><g class="fx-sway" style="animation-duration:3.7s"><circle cx="828.1" cy="0" r="2.6" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.5s;animation-delay:-8.5s;opacity:0.95"><g class="fx-sway" style="animation-duration:2.7s"><path transform="translate(115.2 0) scale(1.39)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.8s;animation-delay:-4.3s;opacity:0.7"><g class="fx-sway" style="animation-duration:2.6s"><circle cx="835.4" cy="0" r="2.9" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.6s;animation-delay:-8.0s;opacity:0.96"><g class="fx-sway" style="animation-duration:3.2s"><circle cx="827.4" cy="0" r="2.9" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:7.3s;animation-delay:-2.1s;opacity:0.88"><g class="fx-sway" style="animation-duration:2.8s"><path transform="translate(705.3 0) scale(1.43)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.7s;animation-delay:-6.1s;opacity:0.84"><g class="fx-sway" style="animation-duration:3.0s"><circle cx="226.9" cy="0" r="2.6" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.1s;animation-delay:-7.4s;opacity:0.86"><g class="fx-sway" style="animation-duration:3.3s"><circle cx="500.3" cy="0" r="3.3" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.2s;animation-delay:-1.5s;opacity:0.94"><g class="fx-sway" style="animation-duration:2.4s"><path transform="translate(449.8 0) scale(1.31)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:9.6s;animation-delay:-5.3s;opacity:0.86"><g class="fx-sway" style="animation-duration:3.0s"><circle cx="153.5" cy="0" r="2.7" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.5s;animation-delay:-3.6s;opacity:0.78"><g class="fx-sway" style="animation-duration:2.8s"><circle cx="476.8" cy="0" r="3.1" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.8s;animation-delay:-6.7s;opacity:0.83"><g class="fx-sway" style="animation-duration:4.0s"><path transform="translate(659.8 0) scale(1.6)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.6s;animation-delay:-6.0s;opacity:0.86"><g class="fx-sway" style="animation-duration:3.2s"><circle cx="525.0" cy="0" r="2.7" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:9.5s;animation-delay:-8.3s;opacity:0.78"><g class="fx-sway" style="animation-duration:4.1s"><circle cx="411.5" cy="0" r="3.3" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:10.2s;animation-delay:-1.4s;opacity:0.83"><g class="fx-sway" style="animation-duration:2.6s"><path transform="translate(480.2 0) scale(1.87)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+    <g class="fx-fall" style="animation-duration:6.4s;animation-delay:-4.3s;opacity:0.97"><g class="fx-sway" style="animation-duration:3.8s"><circle cx="69.2" cy="0" r="2.3" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:9.3s;animation-delay:-1.3s;opacity:0.99"><g class="fx-sway" style="animation-duration:4.0s"><circle cx="138.4" cy="0" r="3.0" fill="#6aaee8"/></g></g>
+    <g class="fx-fall" style="animation-duration:8.0s;animation-delay:-3.9s;opacity:0.95"><g class="fx-sway" style="animation-duration:4.2s"><path transform="translate(193.3 0) scale(1.87)" fill="none" stroke="#6aaee8" stroke-width="1.6" stroke-linecap="round" d="M-4 0H4M-2-3.5L2 3.5M-2 3.5L2-3.5"/></g></g>
+  </g>
+
+
+  <g class="sans">
+    <text class="eyebrow fade d1" x="2" y="58">DEVELOPER</text>
+    <text class="name fade d2" x="0" y="112">Hi, I'm Amit Gupta</text>
+  </g>
+
+  <g class="fade d4">
+    <rect class="pill" x="2.5" y="136.5" width="74" height="26" rx="13"/>
+    <text class="pill-text mono" x="39.5" y="154" text-anchor="middle">focus</text>
+    <g class="mono">
+      <text class="focus" x="92" y="155">Artificial Intelligence</text>
+      <text class="focus" x="92" y="155">Internet of Things</text>
+      <text class="focus" x="92" y="155">Computer Vision</text>
+      <text class="focus" x="92" y="155">Machine &amp; Deep Learning</text>
+      <text class="focus" x="92" y="155">Edge Computing</text>
+    </g>
+  </g>
+
+  <g class="fade d3">
+    <ellipse class="shadow" cx="752" cy="186" rx="30" ry="4"/>
+
+    <g class="bot">
+      <!-- antenna, sending a signal -->
+      <path class="wave" d="M745 14 Q752 9 759 14"/>
+      <path class="wave w2" d="M740 8 Q752 1 764 8"/>
+      <line class="stalk" x1="752" y1="40" x2="752" y2="27" stroke="var(--stroke)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle class="led" cx="752" cy="22" r="5"/>
+
+      <!-- arms sit behind the body; the right one waves -->
+      <path class="limb" d="M722 118 Q706 126 708 142"/>
+      <circle class="shell" cx="708" cy="147" r="6"/>
+      <g class="arm">
+        <path class="limb" d="M782 118 Q798 126 796 142"/>
+        <circle class="shell" cx="796" cy="147" r="6"/>
+      </g>
+
+      <!-- body with a "thinking" meter -->
+      <rect class="shell" x="744" y="98" width="16" height="10" rx="3"/>
+      <rect class="shell" x="722" y="106" width="60" height="52" rx="16"/>
+      <rect class="bar" x="741" y="122" width="4" height="20" rx="2"/>
+      <rect class="bar b2" x="750" y="122" width="4" height="20" rx="2"/>
+      <rect class="bar b3" x="759" y="122" width="4" height="20" rx="2"/>
+
+      <!-- head -->
+      <rect class="shell" x="704" y="60" width="10" height="20" rx="4"/>
+      <rect class="shell" x="790" y="60" width="10" height="20" rx="4"/>
+      <rect class="shell" x="712" y="40" width="80" height="60" rx="20"/>
+      <rect class="screen" x="722" y="50" width="60" height="40" rx="12"/>
+      <g class="eyes">
+        <ellipse class="eye" cx="741" cy="67" rx="5" ry="6"/>
+        <ellipse class="eye" cx="763" cy="67" rx="5" ry="6"/>
+      </g>
+      <path class="mouth" d="M745 79 Q752 84 759 79"/>
+      <g class="acc"><g class="acc-wiggle"><path d="M790 44 Q782 12 744 7 Q712 5 698 25 Q714 19 726 23 Q716 32 714 44 Z" fill="#cf222e" stroke="var(--stroke)" stroke-width="2.5" stroke-linejoin="round"/><rect x="706" y="34" width="92" height="14" rx="7" fill="#ffffff" stroke="var(--stroke)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="697" cy="26" r="7" fill="#ffffff" stroke="var(--stroke)" stroke-width="2.5" stroke-linejoin="round"/></g></g>
+    </g>
+
+    <!-- speech bubble, shown while waving -->
+    <g class="bubble">
+      <path d="M812 48 L806 58 L820 48 Z"/>
+      <rect x="806" y="24" width="46" height="26" rx="13"/>
+      <text class="sans" x="829" y="42" text-anchor="middle">Hi!</text>
+    </g>
+  </g>
+</svg>
